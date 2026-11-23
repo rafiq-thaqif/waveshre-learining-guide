@@ -285,6 +285,179 @@
   $('#usb-connect').addEventListener('click', connectSerial);
   $('#usb-disconnect').addEventListener('click', () => disconnectSerial(true));
 
+
+  // Wi-Fi STA provisioning. Credentials remain in page memory only and are
+  // sent directly to the ESP32-S3 over USB serial; never log or persist them.
+  const staSsidInput = $('#sta-ssid');
+  const staPasswordInput = $('#sta-password');
+  const staFlashButton = $('#sta-flash-button');
+  const staBuildStatus = $('#sta-build-status');
+  const staSendButton = $('#sta-send-config');
+  const staCheckButton = $('#sta-check-ip');
+  const staResult = $('#sta-connection-result');
+  const staDashboardLink = $('#sta-dashboard-link');
+  let staBuildReady = false;
+
+  function utf8Length(value) { return new TextEncoder().encode(value).length; }
+  function staCredentialsValid() {
+    const ssid = staSsidInput?.value ?? '';
+    const password = staPasswordInput?.value ?? '';
+    const ssidLength = utf8Length(ssid);
+    const passwordLength = utf8Length(password);
+    return ssid.trim().length > 0 && ssidLength <= 32 && passwordLength >= 8 && passwordLength <= 63;
+  }
+  function updateStaControls() {
+    if (staFlashButton) staFlashButton.disabled = !(staBuildReady && staCredentialsValid());
+    if (staSendButton) staSendButton.disabled = !staCredentialsValid();
+  }
+  function setStaResult(message, state = '') {
+    if (!staResult) return;
+    staResult.textContent = message;
+    staResult.classList.toggle('connected', state === 'connected');
+    staResult.classList.toggle('error', state === 'error');
+    if (staDashboardLink) staDashboardLink.hidden = true;
+  }
+  function hexEncodeUtf8(value) {
+    return Array.from(new TextEncoder().encode(value), byte => byte.toString(16).padStart(2, '0')).join('');
+  }
+  function validIPv4(value) {
+    const parts = String(value || '').split('.');
+    return parts.length === 4 && parts.every(part => /^\d{1,3}$/.test(part) && Number(part) >= 0 && Number(part) <= 255);
+  }
+  async function openStaSerialPort() {
+    if (!('serial' in navigator)) throw new Error('Web Serial is unavailable. Use Chrome or Edge on desktop over HTTPS.');
+    if (serialPort) throw new Error('Disconnect the Local I/O USB connection first, then try again.');
+    const port = await navigator.serial.requestPort();
+    await port.open({ baudRate: 115200 });
+    const reader = port.readable.getReader();
+    const writer = port.writable.getWriter();
+    return { port, reader, writer };
+  }
+  async function closeStaSerial(connection) {
+    if (!connection) return;
+    try { await connection.reader.cancel(); } catch (_) {}
+    try { connection.reader.releaseLock(); } catch (_) {}
+    try { connection.writer.releaseLock(); } catch (_) {}
+    try { await connection.port.close(); } catch (_) {}
+  }
+  async function waitForStaJson(reader, predicate, timeoutMs = 9000) {
+    const decoder = new TextDecoder();
+    let buffer = '';
+    const deadline = Date.now() + timeoutMs;
+    while (Date.now() < deadline) {
+      const remaining = deadline - Date.now();
+      const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error('Timed out waiting for the Waveshare. Check the USB connection and try again.')), remaining));
+      const result = await Promise.race([reader.read(), timeout]);
+      if (result.done) throw new Error('The USB serial connection closed before the board replied.');
+      buffer += decoder.decode(result.value, { stream: true });
+      const lines = buffer.split(/\r?\n/);
+      buffer = lines.pop() || '';
+      for (const line of lines) {
+        const clean = line.trim();
+        if (!clean.startsWith('{')) continue;
+        try {
+          const data = JSON.parse(clean);
+          if (predicate(data)) return data;
+        } catch (_) { /* Ignore non-JSON diagnostic output. */ }
+      }
+    }
+    throw new Error('Timed out waiting for the Waveshare. Check that STA firmware is installed and try again.');
+  }
+
+  async function loadStaBuildStatus() {
+    if (!staBuildStatus) return;
+    try {
+      const response = await fetch(`./firmware/sta/build-status.json?v=${Date.now()}`, { cache: 'no-store' });
+      if (!response.ok) throw new Error('STA build status is not available yet.');
+      const status = await response.json();
+      staBuildReady = status.ready === true;
+      if (staBuildReady) {
+        staBuildStatus.textContent = `STA firmware is ready${status.version ? ` (build ${status.version})` : ''}. Enter your Wi-Fi details, then install.`;
+        staBuildStatus.classList.add('ready');
+        staBuildStatus.classList.remove('error');
+      } else {
+        staBuildStatus.textContent = status.message || 'STA firmware is being built by GitHub Actions. Wait for the build to finish, then refresh this page.';
+        staBuildStatus.classList.remove('ready');
+        staBuildStatus.classList.toggle('error', status.failed === true);
+      }
+    } catch (error) {
+      staBuildReady = false;
+      staBuildStatus.textContent = 'STA firmware has not been built yet. After uploading this update, check GitHub Actions for “Build Wi-Fi STA firmware”.';
+      staBuildStatus.classList.remove('ready');
+    }
+    updateStaControls();
+  }
+
+  staSsidInput?.addEventListener('input', updateStaControls);
+  staPasswordInput?.addEventListener('input', updateStaControls);
+  $('#sta-password-toggle')?.addEventListener('click', () => {
+    if (!staPasswordInput) return;
+    const show = staPasswordInput.type === 'password';
+    staPasswordInput.type = show ? 'text' : 'password';
+    $('#sta-password-toggle').textContent = show ? 'Hide' : 'Show';
+  });
+
+  staSendButton?.addEventListener('click', async () => {
+    const ssid = staSsidInput?.value ?? '';
+    const password = staPasswordInput?.value ?? '';
+    if (!staCredentialsValid()) {
+      setStaResult('Enter a network name (SSID, up to 32 UTF-8 bytes) and a Wi-Fi password between 8 and 63 UTF-8 bytes.', 'error');
+      return;
+    }
+    let connection;
+    staSendButton.disabled = true;
+    setStaResult('Select the Waveshare USB serial device. Sending Wi-Fi settings…');
+    try {
+      connection = await openStaSerialPort();
+      await new Promise(resolve => setTimeout(resolve, 900));
+      const command = `STA_CONFIG|${hexEncodeUtf8(ssid)}|${hexEncodeUtf8(password)}\n`;
+      await connection.writer.write(new TextEncoder().encode(command));
+      const reply = await waitForStaJson(connection.reader, data => data.type === 'wifi_config_saved' || data.type === 'wifi_config_error', 8000);
+      if (reply.type === 'wifi_config_error') throw new Error(reply.message || 'The board rejected the Wi-Fi settings.');
+      setStaResult('Wi-Fi settings saved on the Waveshare. The board is restarting. Wait about 10–20 seconds, then use “Connect & Find Dashboard IP”.');
+      // Clear the password immediately after the board acknowledges receipt.
+      if (staPasswordInput) staPasswordInput.value = '';
+      updateStaControls();
+    } catch (error) {
+      setStaResult(error.message || 'Could not send Wi-Fi settings.', 'error');
+    } finally {
+      await closeStaSerial(connection);
+      updateStaControls();
+    }
+  });
+
+  staCheckButton?.addEventListener('click', async () => {
+    let connection;
+    staCheckButton.disabled = true;
+    setStaResult('Select the Waveshare USB serial device. Checking its Wi-Fi connection…');
+    try {
+      connection = await openStaSerialPort();
+      await new Promise(resolve => setTimeout(resolve, 350));
+      await connection.writer.write(new TextEncoder().encode('STA_STATUS\n'));
+      const status = await waitForStaJson(connection.reader, data => data.type === 'wifi_status', 10000);
+      if (status.status === 'connected' && validIPv4(status.ip)) {
+        const url = `http://${status.ip}/`;
+        setStaResult(`Connected successfully. Dashboard IP: ${status.ip}${status.hostname ? ` · Device: ${status.hostname}` : ''}`, 'connected');
+        if (staDashboardLink) {
+          staDashboardLink.href = url;
+          staDashboardLink.hidden = false;
+          staDashboardLink.textContent = `Open Waveshare Dashboard (${status.ip}) ↗`;
+        }
+      } else if (status.status === 'not_configured') {
+        setStaResult('No Wi-Fi credentials are saved yet. Enter your SSID and password, then use “Connect & Send Wi-Fi Settings”.', 'error');
+      } else {
+        setStaResult('The Waveshare is not connected yet. Check the SSID, password, 2.4 GHz availability and router client-isolation settings, then try again.', 'error');
+      }
+    } catch (error) {
+      setStaResult(error.message || 'Could not read the Waveshare network status.', 'error');
+    } finally {
+      await closeStaSerial(connection);
+      staCheckButton.disabled = false;
+    }
+  });
+
+  loadStaBuildStatus();
+
   // Lessons 2-6 from the reference learning sequence, adapted to this industrial board.
   let currentLesson = 0;
   const lessonIndex = $('#lesson-index');

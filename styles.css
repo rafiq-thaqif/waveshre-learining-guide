@@ -49,36 +49,51 @@
 @media(max-width:760px){.component-panel{max-height:none}.component-groups{grid-template-columns:1fr}}
 
 
-/* Guide Stage 1: official resources and browser firmware installer */
-.guide-resource-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-bottom:26px;align-items:stretch}
-.guide-resource-card,.guide-installer-card{padding:22px 23px}
-.guide-resource-card h2,.guide-installer-card h2{font-size:25px;margin:0 0 9px}
-.guide-resource-intro{margin:0 0 16px;color:var(--muted);font-size:12px;line-height:1.65;max-width:620px}
-.guide-download-list{display:grid;gap:8px}
-.guide-download-link{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #e8edf2;border-radius:12px;text-decoration:none;transition:.18s;background:#fff}
-.guide-download-link:hover{border-color:#cbd9e8;background:#f9fbfd;transform:translateY(-1px)}
-.guide-download-icon{width:31px;height:31px;flex:0 0 auto;display:grid;place-items:center;border-radius:9px;background:#eef4fa;color:#25649e;font-size:16px;font-weight:800}
-.guide-download-link>span:nth-child(2){min-width:0;flex:1}
-.guide-download-link strong{display:block;font:700 12px Manrope,sans-serif;color:#263446}
-.guide-download-link small{display:block;margin-top:4px;color:#7c8998;font-size:10px;line-height:1.45}
-.guide-download-arrow{color:#8a97a6;font-size:13px}
-.guide-installer-card{background:linear-gradient(145deg,#fff 0%,#f8fbff 100%)}
-.guide-installer-kicker{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
-.guide-installer-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#111d2a;color:#fff;font-size:10px;font-weight:800;letter-spacing:.05em}
-.guide-stage-label{font-size:9px;font-weight:800;letter-spacing:.12em;color:#28734e;background:#eaf7ef;border-radius:999px;padding:7px 9px}
-.guide-firmware-specs{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 14px}
-.guide-firmware-specs span{padding:6px 8px;border-radius:999px;background:#edf2f7;color:#536477;font-size:9px;font-weight:800}
-.guide-firmware-specs code{font-size:9px}
-.guide-firmware-warning{padding:11px 12px;border:1px solid #f0dfbd;background:#fff9ed;border-radius:11px;margin-bottom:14px}
-.guide-firmware-warning strong{display:block;font-size:11px;color:#805b1b}
-.guide-firmware-warning p{margin:5px 0 0;color:#806d4b;font-size:10px;line-height:1.55}
-.waveshare-install-button{display:block;margin:0 0 9px;--esp-tools-button-color:#111d2a;--esp-tools-button-text-color:#fff;--esp-tools-button-border-radius:999px}
-.guide-install-activate{width:100%;min-height:44px}
-.guide-install-fallback{display:block;color:#8b4b34;font-size:10px;line-height:1.5;padding:8px 0}
-.guide-installer-help{margin:8px 0;color:#778596;font-size:10px;line-height:1.55}
-.guide-manual-bin{display:inline-block;margin:2px 0 11px;color:#2467a7;font-size:10px;font-weight:800;text-decoration:none}
-.guide-manual-bin:hover{text-decoration:underline}
-.guide-firmware-limit{padding:9px 11px;background:#f1f5f8;border-radius:9px;color:#6b7887;font-size:10px;line-height:1.5}
-.guide-firmware-limit strong{color:#435366}
-@media(max-width:900px){.guide-resource-grid{grid-template-columns:1fr}}
-@media(max-width:760px){.guide-resource-card,.guide-installer-card{padding:18px}.guide-resource-card h2,.guide-installer-card h2{font-size:22px}.guide-download-link{align-items:flex-start}.guide-download-arrow{padding-top:5px}}
+/* Guide resources and lesson-specific firmware installers */
+.guide-resource-panel{padding:22px 24px;margin-bottom:20px}
+.guide-resource-heading h2{font-size:24px;margin-bottom:7px}
+.guide-resource-heading p:not(.eyebrow){font-size:12px;line-height:1.65;color:var(--muted);max-width:850px;margin:0}
+.guide-resource-links{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+.guide-resource-links a{display:flex;flex-direction:column;gap:6px;text-decoration:none;border:1px solid var(--line);border-radius:12px;padding:14px;background:#fbfcfd;transition:.18s}
+.guide-resource-links a:hover{border-color:#c7d7e8;transform:translateY(-2px)}
+.guide-resource-links strong{font:700 13px Manrope,sans-serif}
+.guide-resource-links span{font-size:10px;line-height:1.55;color:var(--muted)}
+.guide-installer-card,.sta-setup-card{padding:22px 24px;margin-top:16px}
+.installer-title-row{display:flex;justify-content:space-between;align-items:start;gap:18px}
+.installer-title-row h3{margin-bottom:7px}
+.installer-title-row p:not(.eyebrow){font-size:12px;line-height:1.65;color:var(--muted);max-width:760px;margin:0}
+.firmware-chip{flex:0 0 auto;border:1px solid #d9e9df;background:#eff8f2;color:#238252;border-radius:999px;padding:7px 11px;font-size:9px;font-weight:800;letter-spacing:.05em}
+.installer-meta{display:flex;gap:9px;flex-wrap:wrap;margin:16px 0}
+.installer-meta span{font-size:10px;color:#657386;background:#f3f6f8;border-radius:999px;padding:7px 10px}
+.guide-firmware-warning{background:#fff8eb;border:1px solid #f1dfbd;border-radius:12px;padding:12px 14px;margin:15px 0}
+.guide-firmware-warning strong{font-size:11px;color:#8b6220}
+.guide-firmware-warning p{font-size:10px;line-height:1.6;color:#806a49;margin:5px 0 0}
+.waveshare-install-button{display:inline-block;margin:3px 0 8px}
+.guide-install-activate{font-size:12px}
+.guide-manual-bin{display:block;width:max-content;font-size:10px;color:var(--blue);text-decoration:none;margin-top:7px}
+.sta-setup-card{margin-top:18px}
+.sta-credential-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
+.sta-field{display:flex;flex-direction:column;gap:7px;font-size:11px;font-weight:800;color:#455366}
+.sta-field input{width:100%;border:1px solid #dfe5ec;border-radius:10px;padding:12px 13px;font:500 12px "DM Sans",sans-serif;color:var(--ink);background:#fff;outline:none}
+.sta-field input:focus{border-color:#8eb4df;box-shadow:0 0 0 3px #1769d215}
+.sta-password-wrap{display:flex;gap:7px}
+.sta-password-wrap input{flex:1;min-width:0}
+.sta-show-password{border:1px solid var(--line);background:#f8fafc;border-radius:10px;padding:0 12px;font-size:10px;font-weight:800;color:#536276;cursor:pointer}
+.sta-privacy-note{background:#f2f7fb;border-radius:10px;padding:11px 13px;font-size:10px;line-height:1.6;color:#62758a;margin:14px 0 20px}
+.sta-privacy-note strong{color:#304b68}
+.sta-step-block{border-top:1px solid var(--line);padding:18px 0 4px;margin-top:12px}
+.sta-step-heading{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.sta-step-heading>span{width:30px;height:30px;border-radius:10px;background:#eff4fa;color:#315d8b;display:grid;place-items:center;font:800 11px Manrope,sans-serif;flex:0 0 auto}
+.sta-step-heading strong{display:block;font:700 13px Manrope,sans-serif}
+.sta-step-heading small{display:block;font-size:10px;color:var(--muted);line-height:1.5;margin-top:3px}
+.sta-build-status,.sta-connection-result{background:#f6f8fa;border:1px solid #e7ebef;border-radius:10px;padding:11px 13px;font-size:10px;line-height:1.6;color:#68778a;margin:10px 0}
+.sta-build-status.ready{background:#eff8f2;border-color:#d8eddf;color:#26764d}
+.sta-build-status.error{background:#fff5f3;border-color:#f0d7d1;color:#9b5145}
+.sta-step-help{font-size:10px;color:#8a96a4;line-height:1.55;margin:8px 0 2px}
+.sta-dashboard-link{display:inline-block;text-decoration:none;margin-top:9px}
+.sta-connection-result.connected{background:#eff8f2;border-color:#d8eddf;color:#26764d}
+.sta-connection-result.error{background:#fff5f3;border-color:#f0d7d1;color:#9b5145}
+.sta-step-block button:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+@media(max-width:760px){.guide-resource-links{grid-template-columns:1fr}.sta-credential-grid{grid-template-columns:1fr}.installer-title-row{flex-direction:column}.guide-resource-panel,.guide-installer-card,.sta-setup-card{padding:18px}}
+
+.sta-dashboard-link[hidden]{display:none}

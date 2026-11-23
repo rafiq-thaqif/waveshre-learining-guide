@@ -97,46 +97,16 @@
         <div class="guide-model-card card"><div class="guide-model-title">Board reference</div><div class="three-host guide-host" id="guide-model" data-viewer="guide" aria-label="Small three dimensional model of the Waveshare controller"></div></div>
       </div>
 
-      <div class="shell guide-resource-grid">
-        <article class="card guide-resource-card">
-          <p class="eyebrow">Official board resources</p>
-          <h2>Downloads &amp; Resources</h2>
-          <p class="guide-resource-intro">Keep the manufacturer's instructions and original demo package close by while working through the four learning guides.</p>
-          <div class="guide-download-list">
-            <a class="guide-download-link" href="https://docs.waveshare.com/ESP32-S3-POE-ETH-8DI-8DO/Arduino" target="_blank" rel="noreferrer">
-              <span class="guide-download-icon">↗</span>
-              <span><strong>Arduino Demo Guide</strong><small>Official setup instructions, libraries and example descriptions.</small></span>
-              <span class="guide-download-arrow">↗</span>
-            </a>
-            <a class="guide-download-link" href="https://files.waveshare.com/wiki/ESP32-S3-POE-ETH-8DI-8DO/ESP32-S3-POE-ETH-8DI-8DO-Demo.zip" target="_blank" rel="noreferrer">
-              <span class="guide-download-icon">↓</span>
-              <span><strong>Download Official Demo ZIP</strong><small>Arduino examples, supporting libraries and factory-test firmware.</small></span>
-              <span class="guide-download-arrow">↗</span>
-            </a>
-            <a class="guide-download-link" href="https://docs.waveshare.com/ESP32-S3-POE-ETH-8DI-8DO/Firmware-Flashing" target="_blank" rel="noreferrer">
-              <span class="guide-download-icon">↗</span>
-              <span><strong>Firmware Flashing Instructions</strong><small>Waveshare's reference for download mode and factory firmware.</small></span>
-              <span class="guide-download-arrow">↗</span>
-            </a>
-          </div>
-        </article>
 
-        <article class="card guide-installer-card">
-          <div class="guide-installer-kicker"><span class="guide-installer-icon">USB</span><span class="guide-stage-label">STAGE 1 · PRECOMPILED</span></div>
-          <p class="eyebrow">Browser-based installation</p>
-          <h2>Factory Test Firmware</h2>
-          <p class="guide-resource-intro">Install Waveshare's official factory-test firmware directly through this website. No Arduino IDE is required.</p>
-          <div class="guide-firmware-specs"><span>ESP32-S3</span><span>Flash address: <code>0x00000000</code></span><span>1.75 MiB</span></div>
-          <div class="guide-firmware-warning"><strong>Before you flash</strong><p>This replaces the program currently on the board and restarts it. Put connected machinery and output loads into a safe state first. Do not disconnect USB-C or power during flashing. The installer may offer a full-flash erase; erasing removes stored firmware and configuration.</p></div>
-          <esp-web-install-button class="waveshare-install-button" manifest="./firmware/factory-test/manifest.json">
-            <button slot="activate" class="button primary guide-install-activate">Connect &amp; Install Factory Firmware</button>
-            <span slot="unsupported" class="guide-install-fallback">Your browser does not support the required serial connection. Use a supported desktop browser such as Chrome or Edge.</span>
-            <span slot="not-allowed" class="guide-install-fallback">Open this learning guide over HTTPS (GitHub Pages) and allow the browser to access the serial device.</span>
-          </esp-web-install-button>
-          <p class="guide-installer-help">Use a USB-C data cable on a computer. Disconnect the Local I/O USB session and close other serial-monitor apps first. Select the Waveshare serial device when your browser asks for permission. If connection fails, follow the BOOT + RESET recovery steps in the official flashing guide.</p>
-          <a class="guide-manual-bin" href="./firmware/factory-test/ESP32-S3-POE-ETH-8DI-8DO.bin" download>Download factory-test binary instead ↗</a>
-          <div class="guide-firmware-limit"><strong>Available now:</strong> Factory Test only. AP, STA and MQTT lesson binaries will be added after they are compiled and verified for this board.</div>
-        </article>
+      <div class="shell guide-resource-panel card">
+        <div class="guide-resource-heading">
+          <div><p class="eyebrow">Reference material</p><h2>Downloads &amp; Resources</h2><p>Official Waveshare documentation and example projects. These are optional references; the learning modules below include browser-based firmware installation where a verified package is available.</p></div>
+        </div>
+        <div class="guide-resource-links">
+          <a href="https://docs.waveshare.com/ESP32-S3-POE-ETH-8DI-8DO/Arduino" target="_blank" rel="noreferrer"><strong>Arduino Demo Guide</strong><span>Board setup, example projects and configuration notes ↗</span></a>
+          <a href="https://files.waveshare.com/wiki/ESP32-S3-POE-ETH-8DI-8DO/ESP32-S3-POE-ETH-8DI-8DO-Demo.zip" target="_blank" rel="noreferrer"><strong>Official Demo ZIP</strong><span>Original source code, libraries and factory-test firmware ↗</span></a>
+          <a href="https://docs.waveshare.com/ESP32-S3-POE-ETH-8DI-8DO/Firmware-Flashing" target="_blank" rel="noreferrer"><strong>Firmware Flashing Notes</strong><span>Manufacturer's reference for download mode and flashing ↗</span></a>
+        </div>
       </div>
 
       <div class="shell guide-tabs" role="tablist" aria-label="Guide sections">
@@ -208,22 +178,58 @@
 
         <!-- AP -->
         <div class="guide-pane" id="guide-ap">
-          <div class="guide-intro-row"><div><p class="eyebrow">Network mode 01</p><h2>Wi-Fi Access Point</h2><p>In AP mode, the Waveshare board creates its own Wi-Fi network. Your laptop or phone joins that network directly.</p></div><div class="mode-illustration">BOARD <span>→</span> LAPTOP</div></div>
+          <div class="guide-intro-row"><div><p class="eyebrow">Network mode 01 · Instructor demonstration</p><h2>Wi-Fi Access Point</h2><p>In Access Point mode, the Waveshare creates its own Wi-Fi network and hosts a local web dashboard. This is useful for direct one-to-one access when no router is available.</p></div><div class="mode-illustration">BOARD <span>→</span> LAPTOP</div></div>
           <div class="network-explain-grid">
-            <div class="card network-card"><p class="eyebrow">How it works</p><h3>The board becomes the hotspot</h3><div class="network-flow"><div class="network-node board-node">Waveshare<br><small>Wi-Fi AP</small></div><div class="network-arrow">→</div><div class="network-node laptop-node">Laptop / Phone<br><small>Connected to board</small></div></div><p>No office router is required for this direct connection. The board hosts a local web dashboard that you open from the connected device.</p></div>
-            <div class="card network-card"><p class="eyebrow">Steps from your integration guide</p><ol class="clean-steps"><li>Flash the AP firmware to the board.</li><li>Set the Wi-Fi SSID and password in the firmware configuration. The password in your guide must be at least 8 characters.</li><li>Connect your laptop to the ESP32 Wi-Fi network.</li><li>Open <code>http://192.168.4.6</code> in your browser.</li></ol><div class="info-callout">The address above is the example shown in your PowerPoint. It can be changed in the firmware configuration.</div></div>
+            <div class="card network-card"><p class="eyebrow">How it works</p><h3>The board becomes the hotspot</h3><div class="network-flow"><div class="network-node board-node">Waveshare<br><small>Wi-Fi AP</small></div><div class="network-arrow">→</div><div class="network-node laptop-node">Laptop / Phone<br><small>Connected directly</small></div></div><p>No office router is required. The computer joins the Waveshare's own network and opens the dashboard hosted by the board.</p></div>
+            <div class="card network-card"><p class="eyebrow">Connect to the dashboard</p><ol class="clean-steps"><li>Install the Factory Test firmware below.</li><li>On your computer or phone, connect to Wi-Fi network <code>ESP32-S3-POE-ETH-8DI-8DO</code>.</li><li>Enter the Wi-Fi password <code>waveshare</code>.</li><li>Open <code>http://192.168.4.1</code> in your browser.</li></ol><div class="info-callout">The SSID, password and address above match the supplied Waveshare AP example. The factory-test firmware has been tested separately on this board.</div></div>
           </div>
-          <div class="card compare-card"><strong>When should I use AP mode?</strong><p>Use it for a quick one-to-one demonstration, first-time setup or a lab where you want to connect directly to the board without configuring the office network.</p></div>
+          <div class="card compare-card"><strong>How this will be used in company training</strong><p>We recommend that the instructor demonstrates AP mode. With many boards in one room, identical default SSIDs can make it difficult for learners to identify their own board. The hands-on classroom networking exercise will use Wi-Fi Station mode instead.</p></div>
+          <div class="card guide-installer-card" id="factory-firmware-installer">
+            <div class="installer-title-row"><div><p class="eyebrow">Browser-based flashing</p><h3>Factory Test Firmware</h3><p>Install Waveshare's official factory-test firmware directly from this page. Arduino IDE is not required.</p></div><span class="firmware-chip">ESP32-S3</span></div>
+            <div class="installer-meta"><span>Official Waveshare binary</span><span>Flash address <code>0x00000000</code></span><span>Approx. 1.75 MiB</span></div>
+            <div class="guide-firmware-warning"><strong>Before flashing</strong><p>This replaces the firmware currently on the board and restarts it. Put connected machinery and output loads into a safe state first. Do not disconnect USB-C or power during flashing. Full-flash erase removes stored firmware and configuration.</p></div>
+            <esp-web-install-button class="waveshare-install-button" manifest="./firmware/factory-test/manifest.json">
+              <button slot="activate" class="button primary guide-install-activate">Connect &amp; Install Factory Test Firmware</button>
+            </esp-web-install-button>
+            <a class="guide-manual-bin" href="./firmware/factory-test/ESP32-S3-POE-ETH-8DI-8DO.bin" download>Download factory-test binary instead ↗</a>
+          </div>
         </div>
 
         <!-- STA -->
         <div class="guide-pane" id="guide-sta">
-          <div class="guide-intro-row"><div><p class="eyebrow">Network mode 02</p><h2>Wi-Fi Station</h2><p>In STA mode, the board joins an existing Wi-Fi network, just like a laptop or phone.</p></div><div class="mode-illustration">BOARD <span>↔</span> ROUTER</div></div>
+          <div class="guide-intro-row"><div><p class="eyebrow">Network mode 02 · Main hands-on exercise</p><h2>Wi-Fi Station</h2><p>In Station mode, the Waveshare joins an existing 2.4 GHz Wi-Fi network, just like a laptop or phone. The router assigns the board an IP address that you can use to open its dashboard.</p></div><div class="mode-illustration">BOARD <span>↔</span> ROUTER</div></div>
           <div class="network-explain-grid">
-            <div class="card network-card"><p class="eyebrow">How it works</p><h3>Everything joins the same network</h3><div class="network-flow three"><div class="network-node board-node">Waveshare<br><small>Wi-Fi STA</small></div><div class="network-arrow">↔</div><div class="network-node router-node">Wi-Fi Router<br><small>2.4 GHz</small></div><div class="network-arrow">↔</div><div class="network-node laptop-node">Laptop<br><small>Same LAN</small></div></div><p>The router assigns the board an IP address. Your laptop opens the board dashboard using that address.</p></div>
-            <div class="card network-card"><p class="eyebrow">Steps from your integration guide</p><ol class="clean-steps"><li>Flash the STA firmware.</li><li>Configure the 2.4 GHz Wi-Fi SSID and password.</li><li>Connect your laptop to the same Wi-Fi network.</li><li>Read the board's IP address from its serial output and open it in a browser.</li></ol><div class="info-callout">The address 192.168.6.70 in your slides is an example, not a guaranteed address.</div></div>
+            <div class="card network-card"><p class="eyebrow">How it works</p><h3>Everything joins the same network</h3><div class="network-flow three"><div class="network-node board-node">Waveshare<br><small>Wi-Fi STA</small></div><div class="network-arrow">↔</div><div class="network-node router-node">Wi-Fi Router<br><small>2.4 GHz</small></div><div class="network-arrow">↔</div><div class="network-node laptop-node">Laptop<br><small>Same LAN</small></div></div><p>The router assigns a DHCP address to the Waveshare. The learner's computer must be connected to the same local network and allowed to communicate with other clients.</p></div>
+            <div class="card network-card"><p class="eyebrow">What you will do</p><ol class="clean-steps"><li>Enter your Wi-Fi network name (SSID) and password below.</li><li>Connect the Waveshare to your computer using a USB-C data cable.</li><li>Install the generic Wi-Fi STA firmware.</li><li>Send your Wi-Fi credentials to the board over USB-C.</li><li>Reconnect to the board over USB-C to read its assigned IP address.</li><li>Open the dashboard using the address shown by the website.</li></ol><div class="info-callout">Use a 2.4 GHz WPA/WPA2-Personal network. Some company networks block device-to-device traffic; ask the network administrator to allow clients on the training network to communicate.</div></div>
           </div>
-          <div class="card compare-card"><strong>When should I use STA mode?</strong><p>Use it when the board needs to be part of an existing lab or office network, where it can communicate with PCs, dashboards, brokers and other devices.</p></div>
+          <div class="card sta-setup-card">
+            <div class="installer-title-row"><div><p class="eyebrow">Step 01 · Network details</p><h3>Configure your Wi-Fi connection</h3><p>Enter the network details that this Waveshare should use. Your credentials stay in this browser session and are sent directly to the board over USB serial; they are not included in the public firmware binary.</p></div><span class="firmware-chip">WPA / WPA2</span></div>
+            <div class="sta-credential-grid">
+              <label class="sta-field"><span>Wi-Fi network name (SSID)</span><input id="sta-ssid" type="text" maxlength="32" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Enter your Wi-Fi network name"></label>
+              <label class="sta-field"><span>Wi-Fi password</span><div class="sta-password-wrap"><input id="sta-password" type="password" maxlength="63" autocomplete="new-password" placeholder="Enter your Wi-Fi password"><button type="button" id="sta-password-toggle" class="sta-show-password">Show</button></div></label>
+            </div>
+            <p class="sta-privacy-note"><strong>Privacy:</strong> Use a Wi-Fi password of 8–63 characters. The password is not saved in browser storage, added to a URL, or uploaded to GitHub. It is sent over the USB-C serial connection and stored in the Waveshare's local NVS configuration so it can reconnect after reboot.</p>
+            <div class="sta-step-block">
+              <div class="sta-step-heading"><span>02</span><div><strong>Install Wi-Fi STA firmware</strong><small>Flash the generic firmware first. It contains no company or personal Wi-Fi credentials.</small></div></div>
+              <div class="sta-build-status" id="sta-build-status" role="status">Checking whether the STA firmware build is ready…</div>
+              <esp-web-install-button class="waveshare-install-button" manifest="./firmware/sta/manifest.json">
+                <button slot="activate" id="sta-flash-button" class="button primary guide-install-activate" disabled>Install Wi-Fi STA Firmware</button>
+              </esp-web-install-button>
+              <p class="sta-step-help">If this is the first deployment of this update, GitHub Actions must finish building the STA firmware before this button becomes available.</p>
+            </div>
+            <div class="sta-step-block">
+              <div class="sta-step-heading"><span>03</span><div><strong>Send Wi-Fi settings over USB-C</strong><small>After flashing, select the Waveshare serial port again and send the credentials entered above.</small></div></div>
+              <button type="button" id="sta-send-config" class="button secondary" disabled>Connect &amp; Send Wi-Fi Settings</button>
+              <p class="sta-step-help">The board saves the credentials locally and restarts. To change networks later, enter new details and send them again; you do not need to reflash. The website never prints the password to the serial log.</p>
+            </div>
+            <div class="sta-step-block">
+              <div class="sta-step-heading"><span>04</span><div><strong>Find the dashboard IP address</strong><small>After the board has restarted and joined Wi-Fi, reconnect to its USB serial port to request the current network status.</small></div></div>
+              <button type="button" id="sta-check-ip" class="button secondary">Connect &amp; Find Dashboard IP</button>
+              <div class="sta-connection-result" id="sta-connection-result" role="status" aria-live="polite">The Waveshare's IP address will appear here after it connects to your router.</div>
+              <a id="sta-dashboard-link" class="button primary sta-dashboard-link" href="#" target="_blank" rel="noreferrer" hidden>Open Waveshare Dashboard ↗</a>
+            </div>
+          </div>
+          <div class="card compare-card"><strong>Classroom note</strong><p>Each learner enters the SSID and password for the network they are authorised to use. The router assigns each Waveshare its own IP address. For a class with multiple boards, the router must allow connected devices to communicate with one another; client/AP isolation can prevent dashboard access.</p></div>
         </div>
 
         <!-- MQTT -->
