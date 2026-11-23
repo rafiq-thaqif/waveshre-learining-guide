@@ -17,3 +17,8 @@ Replace only the repository-root `board3d.js` with the supplied file. Do not rep
 ## Notes
 
 The internal PCB is a simplified educational 3D reconstruction, not a dimensionally verified PCB CAD model. Check the deployed page in the browser after uploading; the final appearance depends on the browser's WebGL rendering and the current GLB materials.
+
+
+## Guide Stage 1
+
+The Guide page includes official Waveshare downloads and a browser-based installer for the official factory-test firmware. The installer uses ESP Web Tools and writes the supplied factory image at `0x00`, matching Waveshare's documentation. Only factory-test firmware is currently offered; AP, STA and MQTT builds remain pending compilation and hardware verification. See `GUIDE_STAGE1_NOTES.md`.
