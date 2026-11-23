@@ -43,64 +43,29 @@ jobs:
           echo '--- Binary files emitted by Arduino CLI ---'
           find build/sta -type f -name '*.bin' -print | sort
 
-      - name: Merge ESP32-S3 flash image
+      - name: Prepare Arduino-generated merged flash image
         shell: bash
         run: |
           set -euo pipefail
-          python -m pip install --disable-pip-version-check esptool==4.8.1
-          CORE_DIR="$HOME/.arduino15/packages/esp32/hardware/esp32/3.0.2"
-
-          echo '--- Inspecting Arduino build outputs ---'
-          find build/sta -type f -print | sort | grep -E '(\.bin$|bootloader|partition)' || true
-          echo '--- Inspecting ESP32 core boot_app0 location ---'
-          find "$CORE_DIR" -type f -name 'boot_app0.bin' -print || true
-
-          BOOTLOADER="$(find build/sta -type f \( -name 'bootloader.bin' -o -name 'bootloader_qio_80m.bin' \) -print -quit)"
-          PARTITIONS="$(find build/sta -type f -name 'partitions.bin' -print -quit)"
-          APP="$(find build/sta -type f \( -name 'MAIN_WIFI_STA.ino.bin' -o -name 'MAIN_WIFI_STA.bin' \) -print -quit)"
-          BOOT_APP0="$(find "$CORE_DIR" -type f -name 'boot_app0.bin' -print -quit)"
-
-          # Some Arduino-ESP32 builds place the sketch binary in a nested output
-          # directory or use a slightly different sketch binary basename.
-          if [[ -z "$APP" ]]; then
-            mapfile -t APP_CANDIDATES < <(find build/sta -type f -name '*.bin' \
-              ! -iname '*bootloader*' \
-              ! -name 'partitions.bin' \
-              ! -name 'boot_app0.bin' | sort)
-            if [[ ${#APP_CANDIDATES[@]} -eq 1 ]]; then
-              APP="${APP_CANDIDATES[0]}"
+          echo '--- Locate Arduino CLI merged image ---'
+          MERGED_IMAGE="$(find build/sta -type f -name 'MAIN_WIFI_STA.ino.merged.bin' -print -quit)"
+          if [[ -z "$MERGED_IMAGE" ]]; then
+            mapfile -t MERGED_CANDIDATES < <(find build/sta -type f -name '*.merged.bin' -print | sort)
+            if [[ ${#MERGED_CANDIDATES[@]} -eq 1 ]]; then
+              MERGED_IMAGE="${MERGED_CANDIDATES[0]}"
             fi
           fi
-
-          echo '--- Resolved merge inputs ---'
-          printf 'BOOTLOADER=%s\n' "${BOOTLOADER:-<missing>}"
-          printf 'PARTITIONS=%s\n' "${PARTITIONS:-<missing>}"
-          printf 'APP=%s\n' "${APP:-<missing>}"
-          printf 'BOOT_APP0=%s\n' "${BOOT_APP0:-<missing>}"
-
-          missing=0
-          for name in BOOTLOADER PARTITIONS APP BOOT_APP0; do
-            if [[ -z "${!name}" || ! -f "${!name}" ]]; then
-              echo "::error::Required merge input $name is missing or does not exist."
-              missing=1
-            fi
-          done
-          if [[ "$missing" -ne 0 ]]; then
-            echo '--- All available .bin files under build/sta ---'
-            find build/sta -type f -name '*.bin' -print | sort || true
-            echo '--- All boot_app0.bin files under ESP32 core ---'
-            find "$CORE_DIR" -type f -name 'boot_app0.bin' -print || true
+          if [[ -z "$MERGED_IMAGE" || ! -s "$MERGED_IMAGE" ]]; then
+            echo '::error::Arduino CLI did not produce a non-empty merged firmware image.'
+            echo '--- Available build outputs ---'
+            find build/sta -type f -print | sort
             exit 1
           fi
-
+          echo "Using Arduino-generated merged image: $MERGED_IMAGE"
           mkdir -p firmware/sta
-          python -m esptool --chip esp32s3 merge_bin \
-            --output firmware/sta/sta-firmware-merged.bin \
-            --flash_mode qio --flash_freq 80m --flash_size 16MB \
-            0x0 "$BOOTLOADER" \
-            0x8000 "$PARTITIONS" \
-            0xe000 "$BOOT_APP0" \
-            0x10000 "$APP"
+          cp "$MERGED_IMAGE" firmware/sta/sta-firmware-merged.bin
+          test -s firmware/sta/sta-firmware-merged.bin
+          ls -lh firmware/sta/sta-firmware-merged.bin
           sha256sum firmware/sta/sta-firmware-merged.bin
 
       - name: Upload merged firmware artifact
