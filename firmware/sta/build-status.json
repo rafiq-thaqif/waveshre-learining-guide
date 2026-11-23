@@ -1,0 +1,5 @@
+{
+  "ready": false,
+  "version": "1.0.0",
+  "message": "STA firmware has not been compiled yet. GitHub Actions will build the generic firmware after this update is pushed."
+}
