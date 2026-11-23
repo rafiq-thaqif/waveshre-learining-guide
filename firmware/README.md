@@ -1,14 +1,14 @@
-# Firmware package pending
+# Firmware packages
 
-The website is ready for a browser flasher integration, but no firmware binary is included yet.
+## Available now
 
-Please add the official Waveshare `ESP32-S3-POE-ETH-8DI-8DO-Demo.zip` source package so the companion firmware can be built and tested with the exact board drivers.
+1. `factory-test/` — official Waveshare factory-test firmware, offered through the browser installer. The official flashing address is `0x00`. See `factory-test/README.md` before using it.
 
-Planned firmware profiles:
+## Planned next firmware builds
 
-1. `local-io-web-bridge` – reads DI1–DI8, controls DO1–DO8 and emits the JSON serial protocol documented in the project README.
-2. `wifi-ap` – creates the board access point and serves the local control page.
-3. `wifi-sta-mqtt` – joins a 2.4 GHz network and exchanges I/O state/commands with an MQTT broker.
-4. Lesson builds – examples for DO1/DO2 indicator lamps, DI1 reed switch, Wi-Fi, onboard buzzer and eight-button input piano.
+1. `local-io-web-bridge` — custom firmware for the website's USB JSON protocol.
+2. `wifi-ap` — AP-mode lesson firmware.
+3. `wifi-sta` — STA-mode lesson firmware.
+4. `mqtt-node-red` — MQTT lesson firmware, after broker and topic settings are defined.
 
-Firmware images should only be flashed after checking chip target, flash size, PSRAM mode, partition layout, merged binary offsets and the exact Waveshare board package.
+The AP, STA and MQTT examples in the official demo ZIP are source projects, not separate precompiled binaries in that package. They must be compiled and tested for this board before being offered in the installer.
