@@ -1,5 +1,6 @@
 {
-  "ready": false,
+  "ready": true,
   "version": "1.0.0",
-  "message": "STA firmware has not been compiled yet. GitHub Actions will build the generic firmware after this update is pushed."
+  "sha256": "0a89d42c9c278a961d7b582de2786f64bd98a2cf6b1757cc36cb9ad6f4134786",
+  "message": "Wi-Fi STA firmware build completed successfully."
 }
