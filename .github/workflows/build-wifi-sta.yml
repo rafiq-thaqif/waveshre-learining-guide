@@ -31,7 +31,9 @@ jobs:
 
       - name: Compile Waveshare Wi-Fi STA sketch
         run: |
-          FQBN='esp32:esp32:esp32s3:FlashSize=16M,PSRAM=opi,PartitionScheme=app3M_fat9M_16MB,FlashMode=qio,FlashFreq=80,USBMode=hwcdc,CDCOnBoot=cdc,UploadSpeed=921600'
+          # ESP32-S3 core 3.0.2 derives 80 MHz from FlashMode=qio.
+          # FlashFreq is not a valid FQBN menu option for this board.
+          FQBN='esp32:esp32:esp32s3:FlashSize=16M,PSRAM=opi,PartitionScheme=app3M_fat9M_16MB,FlashMode=qio,USBMode=hwcdc,CDCOnBoot=cdc,UploadSpeed=921600'
           mkdir -p build/sta
           arduino-cli compile --warnings all \
             --fqbn "$FQBN" \
