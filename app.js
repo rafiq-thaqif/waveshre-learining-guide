@@ -458,6 +458,99 @@
 
   loadStaBuildStatus();
 
+  // MQTT learning mode. Reuse the existing Web Serial helpers without changing STA.
+  const mqttFlash = $('#mqtt-flash');
+  const mqttBuild = $('#mqtt-build-status');
+  const mqttSend = $('#mqtt-send');
+  const mqttCheck = $('#mqtt-check');
+  const mqttResult = $('#mqtt-result');
+  const mqttDownload = $('#mqtt-download');
+  const mqttIds = ['mqtt-ssid','mqtt-wifi-pass','mqtt-host','mqtt-port','mqtt-device','mqtt-user','mqtt-pass'];
+  let mqttReady = false, mqttBusy = false;
+  const mqttValues = () => mqttIds.map(id => $('#' + id).value);
+  const byteLength = value => new TextEncoder().encode(value).length;
+  const validDeviceId = value => /^[a-zA-Z0-9_-]{1,48}$/.test(value);
+  const validMqttPort = value => /^\d+$/.test(value) && +value >= 1 && +value <= 65535;
+  function mqttValid() {
+    const [ssid, wifiPass, host, port, device, user, password] = mqttValues();
+    return byteLength(ssid) > 0 && byteLength(ssid) <= 32 && (!wifiPass || (byteLength(wifiPass) >= 8 && byteLength(wifiPass) <= 63)) && validIPv4(host) && !/^(127|0)\./.test(host) && validMqttPort(port) && validDeviceId(device) && byteLength(user) > 0 && byteLength(user) <= 64 && byteLength(password) > 0 && byteLength(password) <= 128 && !mqttValues().some(v => v.includes('\0'));
+  }
+  function mqttControls() {
+    mqttFlash.disabled = !mqttReady || mqttBusy;
+    mqttSend.disabled = !mqttReady || mqttBusy || !mqttValid();
+    mqttCheck.disabled = mqttBusy;
+    mqttDownload.disabled = !validDeviceId($('#mqtt-device').value) || !validMqttPort($('#mqtt-port').value);
+  }
+  function mqttMessage(message, state = '') {
+    mqttResult.textContent = message;
+    mqttResult.classList.toggle('error', state === 'error');
+    mqttResult.classList.toggle('connected', state === 'connected');
+  }
+  if (mqttFlash) {
+    const random = new Uint8Array(5); crypto.getRandomValues(random);
+    $('#mqtt-device').value = 'waveshare-' + Array.from(random, n => n.toString(16).padStart(2,'0')).join('');
+    mqttIds.forEach(id => $('#' + id).addEventListener('input', mqttControls));
+    mqttControls();
+    (async () => {
+      try {
+        const res = await fetch('./firmware/mqtt/build-status.json?v=' + Date.now(), {cache:'no-store'});
+        if (!res.ok) throw new Error('Build status unavailable');
+        const status = await res.json();
+        mqttReady = status.ready === true;
+        mqttBuild.textContent = mqttReady ? 'MQTT firmware is ready. Connect the board to install.' : (status.message || 'Run Build MQTT firmware in GitHub Actions.');
+      } catch (_) { mqttBuild.textContent = 'MQTT firmware build unavailable. Check GitHub Actions.'; }
+      mqttBuild.classList.toggle('ready', mqttReady);
+      mqttControls();
+    })();
+    mqttSend.addEventListener('click', async () => {
+      if (mqttBusy || !mqttReady || !mqttValid()) return;
+      const values = mqttValues(); let connection;
+      mqttBusy = true; mqttControls(); mqttMessage('Select the Waveshare USB serial port.');
+      try {
+        connection = await openStaSerialPort();
+        await new Promise(resolve => setTimeout(resolve, 350));
+        await connection.writer.write(new TextEncoder().encode('MQTT_CONFIG|' + values.map(hexEncodeUtf8).join('|') + '\n'));
+        const response = await waitForStaJson(connection.reader, d => ['mqtt_config_saved','mqtt_config_error'].includes(d.type), 12000);
+        if (response.type !== 'mqtt_config_saved') throw new Error('The board rejected the settings. Check all fields.');
+        $('#mqtt-wifi-pass').value = ''; $('#mqtt-pass').value = '';
+        mqttMessage('Settings saved. The board is restarting. Check MQTT status after it rejoins Wi-Fi.');
+      } catch (error) { mqttMessage(error.message || 'Could not send settings.', 'error'); }
+      finally { await closeStaSerial(connection); mqttBusy = false; mqttControls(); }
+    });
+    mqttCheck.addEventListener('click', async () => {
+      if (mqttBusy) return;
+      let connection; mqttBusy = true; mqttControls(); mqttMessage('Select the Waveshare USB serial port.');
+      try {
+        connection = await openStaSerialPort();
+        await new Promise(resolve => setTimeout(resolve, 350));
+        await connection.writer.write(new TextEncoder().encode('MQTT_STATUS\n'));
+        const d = await waitForStaJson(connection.reader, v => v.type === 'mqtt_status', 12000);
+        if (validDeviceId(d.device)) { $('#mqtt-device').value = d.device; if (validMqttPort(String(d.port))) $('#mqtt-port').value = String(d.port); }
+        const detail = `Wi-Fi: ${d.wifi ? 'connected (' + d.ip + ')' : 'not connected'} · MQTT: ${d.mqtt ? 'connected' : 'not connected (code ' + d.code + ')'} · Output expander: ${d.io ? 'ready' : 'error'}`;
+        mqttMessage(detail + (d.mqtt ? '' : '. Check broker IP, port, credentials and firewall.'), d.wifi && d.mqtt && d.io ? 'connected' : 'error');
+      } catch (error) { mqttMessage(error.message || 'Could not read MQTT status. Check that MQTT firmware is installed.', 'error'); }
+      finally { await closeStaSerial(connection); mqttBusy = false; mqttControls(); }
+    });
+    mqttDownload.addEventListener('click', async () => {
+      const device = $('#mqtt-device').value, port = $('#mqtt-port').value;
+      if (!validDeviceId(device) || !validMqttPort(port)) return;
+      try {
+        const res = await fetch('./node-red/public-dashboard-template.json');
+        if (!res.ok) throw new Error('Flow template unavailable.');
+        const nodes = await res.json();
+        for (const node of nodes) {
+          if (typeof node.topic === 'string') node.topic = node.topic.replace('waveshare/DEVICE_ID/', 'waveshare/' + device + '/');
+          if (node.type === 'mqtt-broker') node.port = port;
+        }
+        const url = URL.createObjectURL(new Blob([JSON.stringify(nodes,null,2)], {type:'application/json'}));
+        const link = document.createElement('a'); link.href = url; link.download = device + '-node-red-flow.json'; document.body.append(link); link.click(); link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } catch (error) { mqttMessage(error.message || 'Unable to generate flow.', 'error'); }
+    });
+  }
+
+
+
   // Lessons 2-6 from the reference learning sequence, adapted to this industrial board.
   let currentLesson = 0;
   const lessonIndex = $('#lesson-index');

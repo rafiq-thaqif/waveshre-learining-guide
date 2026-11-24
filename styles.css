@@ -97,3 +97,13 @@
 @media(max-width:760px){.guide-resource-links{grid-template-columns:1fr}.sta-credential-grid{grid-template-columns:1fr}.installer-title-row{flex-direction:column}.guide-resource-panel,.guide-installer-card,.sta-setup-card{padding:18px}}
 
 .sta-dashboard-link[hidden]{display:none}
+
+/* MQTT public lesson: follow the existing STA design language. */
+.mqtt-prerequisites{border:1px solid #d7e5f4;background:#eff5fb;border-radius:14px;padding:16px 18px;color:#455366}
+.mqtt-prerequisites summary{cursor:pointer;font-size:13px;line-height:1.5}
+.mqtt-prerequisites summary small{display:block;margin:5px 0 0 15px;font-size:11px;color:#667486;font-weight:400}
+.mqtt-prereq-content{padding-top:8px;font-size:12px;line-height:1.7;overflow-wrap:anywhere}
+.mqtt-prereq-content code{background:#fff;border-radius:4px;padding:2px 4px;font-size:11px}
+.mqtt-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.mqtt-setup-card .sta-credential-grid{margin-bottom:14px}
+.mqtt-setup-card input{min-width:0}

@@ -22,3 +22,7 @@ The internal PCB is a simplified educational 3D reconstruction, not a dimensiona
 ## Guide Stage 1
 
 The Guide page includes official Waveshare downloads and a browser-based installer for the official factory-test firmware. The installer uses ESP Web Tools and writes the supplied factory image at `0x00`, matching Waveshare's documentation. Only factory-test firmware is currently offered; AP, STA and MQTT builds remain pending compilation and hardware verification. See `GUIDE_STAGE1_NOTES.md`.
+
+## MQTT / Node-RED public learning mode
+
+The MQTT tab now includes local software setup, browser flashing, USB provisioning, connection checks and a generated generic 8DI/8DO Node-RED dashboard flow. See [node-red/README.md](node-red/README.md) for setup and validation. The MQTT binary must be built by the **Build MQTT firmware** GitHub Actions workflow; it is not supplied precompiled. Existing STA/factory firmware and digital twin assets are unchanged.

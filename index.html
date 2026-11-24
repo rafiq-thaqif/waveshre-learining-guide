@@ -235,12 +235,51 @@
         <!-- MQTT -->
         <div class="guide-pane" id="guide-mqtt">
           <div class="guide-intro-row"><div><p class="eyebrow">Network mode 03</p><h2>MQTT & Node-RED</h2><p>MQTT is a messaging system. It lets the Waveshare board and a dashboard exchange information through a broker.</p></div><div class="mode-illustration">PUBLISH <span>↔</span> SUBSCRIBE</div></div>
-          <div class="card mqtt-flow-card"><div class="mqtt-flow"><div class="mqtt-node">Waveshare board<small>Publishes DI states<br>Subscribes to DO commands</small></div><div class="mqtt-arrow">→</div><div class="mqtt-node broker"><strong>MQTT Broker</strong><small>Message middleman<br>Aedes / Mosquitto</small></div><div class="mqtt-arrow">→</div><div class="mqtt-node dashboard"><strong>Node-RED</strong><small>Dashboard, logic<br>and control buttons</small></div></div></div>
+          <div class="card mqtt-flow-card"><div class="mqtt-flow"><div class="mqtt-node">Waveshare board<small>Publishes DI states<br>Subscribes to DO commands</small></div><div class="mqtt-arrow">↔</div><div class="mqtt-node broker"><strong>MQTT Broker</strong><small>Message middleman<br>Mosquitto</small></div><div class="mqtt-arrow">↔</div><div class="mqtt-node dashboard"><strong>Node-RED</strong><small>Dashboard, logic<br>and control buttons</small></div></div></div>
           <div class="network-explain-grid">
             <div class="card network-card"><p class="eyebrow">Simple explanation</p><h3>Think of the broker as a post office</h3><p>The board sends a message such as “DI1 is ON” to the broker. Node-RED subscribes to that topic and receives it. When you press a Node-RED button, it publishes a command such as “DO1 ON”; the board receives that command and changes the output.</p><p>Publish means send a message. Subscribe means listen for messages on a topic.</p></div>
-            <div class="card network-card"><p class="eyebrow">Your PowerPoint setup</p><h3>Local Aedes broker</h3><ol class="clean-steps"><li>Run Node-RED on your PC and add the Aedes broker node.</li><li>Set the broker port to <code>1883</code> and deploy the flow.</li><li>Configure the board with your PC's IPv4 address — not <code>localhost</code>.</li><li>Use <code>localhost</code> inside Node-RED when it connects to the broker running on that same PC.</li></ol><div class="info-callout">Both the board and the PC must be on the same network for this local-broker example.</div></div>
+            <div class="card network-card"><p class="eyebrow">Local network setup</p><h3>Localhost and LAN IP</h3><p>Node-RED runs at <code>localhost:1880</code> on your computer. It connects to the local Mosquitto broker on port 1883. Your Waveshare uses the computer's LAN IPv4 address instead of localhost.</p><div class="info-callout">Both the board and the PC must be on the same trusted network.</div></div>
           </div>
-          <div class="card compare-card"><strong>My recommendation for this public website</strong><p>Start with USB serial for the first Local I/O exercise. Add MQTT as an advanced network lesson. If the public website will control a board over the internet, use a broker with secure WebSocket (WSS), user authentication and per-device topics. Do not put private broker credentials in public JavaScript.</p></div>
+          <div class="card sta-setup-card mqtt-setup-card">
+            <details class="mqtt-prerequisites" open>
+              <summary><strong>Don't have Node-RED or an MQTT broker yet?</strong><small>Open this setup bubble for downloads and instructions. Already installed? Skip to the next step.</small></summary>
+              <div class="mqtt-prereq-content">
+                <p><strong>1. Node.js and Node-RED</strong> — Install the current supported Node.js LTS, then open a terminal and run <code>npm install -g node-red</code>. Start with <code>node-red -D uiHost=127.0.0.1</code> (keep the terminal open).</p>
+                <div class="mqtt-actions"><a class="button secondary" href="https://nodejs.org/en/download" target="_blank" rel="noopener noreferrer">Download Node.js ↗</a><a class="button secondary" href="https://nodered.org/docs/getting-started/local" target="_blank" rel="noopener noreferrer">Install Node-RED ↗</a><a class="button secondary" href="http://localhost:1880" target="_blank" rel="noopener noreferrer">Open Node-RED ↗</a></div>
+                <p><strong>2. Mosquitto MQTT broker</strong> — Install Mosquitto, download the configuration file below, and open a terminal in its download folder. Create a local password file using <code>mosquitto_passwd -c learning.passwd learner</code>, then start the broker with <code>mosquitto -c mosquitto-learning.conf -v</code>. On Windows, use the full executable path if it is not on PATH. Stop any existing Mosquitto service first if port 1883 is occupied.</p>
+                <div class="mqtt-actions"><a class="button secondary" href="https://mosquitto.org/download/" target="_blank" rel="noopener noreferrer">Download Mosquitto ↗</a><a class="button secondary" href="./node-red/mosquitto-learning.conf" download>Download broker configuration</a><a class="button secondary" href="https://mosquitto.org/documentation/" target="_blank" rel="noopener noreferrer">Broker documentation ↗</a></div>
+                <p>Allow TCP 1883 only on a trusted private LAN (restrict your firewall to the lab subnet); never port-forward it. MQTT here is unencrypted and intended only for a controlled low-voltage learning exercise. Keep the broker running. Node-RED and the broker are separate processes.</p>
+                <p><strong>3. Dashboard nodes</strong> — In Node-RED, open Menu → Manage palette → Install, search <code>@flowfuse/node-red-dashboard</code> and install it.</p>
+                <div class="mqtt-actions"><a class="button secondary" href="https://dashboard.flowfuse.com/" target="_blank" rel="noopener noreferrer">Dashboard installation guide ↗</a></div>
+              </div>
+            </details>
+            <div class="sta-step-block"><div class="sta-step-heading"><span>01</span><div><strong>Install MQTT firmware</strong><small>Use Chrome or Edge on desktop, connect the board with a data USB-C cable and disconnect field loads before flashing. This replaces the existing firmware.</small></div></div>
+              <div class="sta-build-status" id="mqtt-build-status" role="status">Checking MQTT firmware build…</div>
+              <esp-web-install-button class="waveshare-install-button" manifest="./firmware/mqtt/manifest.json"><button slot="activate" id="mqtt-flash" class="button primary guide-install-activate" disabled>Install MQTT Firmware</button></esp-web-install-button>
+              <p class="sta-step-help">No Arduino IDE required. Firmware must first be compiled by GitHub Actions.</p>
+            </div>
+            <div class="sta-step-block"><div class="sta-step-heading"><span>02</span><div><strong>Configure Wi-Fi and MQTT</strong><small>Use the PC's LAN IPv4 address from ipconfig (Windows) or network settings, not localhost. The board and PC must be on the same network.</small></div></div>
+              <div class="sta-credential-grid">
+                <label class="sta-field"><span>Wi-Fi SSID</span><input id="mqtt-ssid" maxlength="32" autocomplete="off" placeholder="2.4 GHz network name"></label>
+                <label class="sta-field"><span>Wi-Fi password</span><input id="mqtt-wifi-pass" type="password" maxlength="63" autocomplete="new-password" placeholder="Network password"></label>
+                <label class="sta-field"><span>PC / broker LAN IPv4</span><input id="mqtt-host" placeholder="192.168.1.100" autocomplete="off"></label>
+                <label class="sta-field"><span>Broker port</span><input id="mqtt-port" type="number" min="1" max="65535" value="1883"></label>
+                <label class="sta-field"><span>Device ID (unique for this board)</span><input id="mqtt-device" maxlength="48" autocomplete="off"></label>
+                <label class="sta-field"><span>Broker username</span><input id="mqtt-user" value="learner" maxlength="64" autocomplete="off"></label>
+                <label class="sta-field"><span>Broker password</span><input id="mqtt-pass" type="password" maxlength="128" autocomplete="new-password" placeholder="Mosquitto password"></label>
+              </div>
+              <p class="sta-privacy-note">Credentials are sent directly by USB and saved in board NVS. They are not saved in browser storage, included in downloads or uploaded to GitHub. Do not use your usual account password.</p>
+              <button class="button secondary" id="mqtt-send" disabled>Connect &amp; Send MQTT Settings</button>
+            </div>
+            <div class="sta-step-block"><div class="sta-step-heading"><span>03</span><div><strong>Verify connection</strong><small>After restart, reconnect over USB and check Wi-Fi, MQTT and the output expander.</small></div></div><button class="button secondary" id="mqtt-check">Connect &amp; Check MQTT Status</button><div class="sta-connection-result" role="status" aria-live="polite" id="mqtt-result">No status read yet.</div></div>
+            <div class="sta-step-block"><div class="sta-step-heading"><span>04</span><div><strong>Download and import your Node-RED flow</strong><small>Generates a public 8DI / 8DO dashboard using the selected device ID and MQTT port. No company dashboard or credentials are included.</small></div></div>
+              <div class="mqtt-actions"><button class="button primary" id="mqtt-download">Download Node-RED Flow (.json)</button><a class="button secondary" href="http://localhost:1880" target="_blank" rel="noopener noreferrer">Open Node-RED ↗</a></div>
+              <ol class="clean-steps"><li>In Node-RED choose Menu → Import → select the downloaded JSON file.</li><li>Open an MQTT node and edit its Local Mosquitto server configuration. Under Security enter the same broker username and password. The server address stays <code>127.0.0.1</code> because the broker is on this PC.</li><li>Click Deploy. Check that MQTT nodes report connected.</li><li>Open the dashboard below. Start with disconnected loads or approved low-voltage indicators; test each channel individually. Do not retain DO command messages. Use a fresh device ID and broker for the exercise.</li></ol>
+              <a class="button secondary" href="http://localhost:1880/dashboard/waveshare" target="_blank" rel="noopener noreferrer">Open Waveshare Dashboard ↗</a>
+              <p class="sta-step-help">DI displays raw GPIO levels (0/1); confirm physical input polarity with a known test signal. DO shows firmware-reported output commands, not physical load feedback. This is educational firmware, not safety-rated control.</p>
+            </div>
+          </div>
+
         </div>
       </div>
     </section>
