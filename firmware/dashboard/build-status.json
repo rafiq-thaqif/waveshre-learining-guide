@@ -1,0 +1,5 @@
+{
+  "ready": false,
+  "version": "1.0.0",
+  "message": "Run Build Company Dashboard firmware in GitHub Actions before flashing."
+}
