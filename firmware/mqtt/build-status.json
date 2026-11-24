@@ -1,4 +1,6 @@
 {
-  "ready": false,
-  "message": "MQTT firmware source added. Run Build MQTT firmware in GitHub Actions before flashing."
+  "ready": true,
+  "version": "1.0.0",
+  "sha256": "9cf481a409676939a4a5f696df587818e4603d11c8ee6b225c01064f780cb6b7",
+  "message": "MQTT firmware build completed successfully."
 }
