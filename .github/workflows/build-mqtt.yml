@@ -29,7 +29,9 @@ jobs:
           arduino-cli core install esp32:esp32@3.0.2 --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
 
       - name: Install MQTT library
-        run: arduino-cli lib install "PubSubClient@2.8"
+        run: |
+          arduino-cli lib install "PubSubClient@2.8"
+          arduino-cli lib install "ArduinoJson@6.21.5"
 
       - name: Compile Waveshare MQTT sketch
         shell: bash
@@ -64,16 +66,16 @@ jobs:
           fi
           echo "Using Arduino-generated merged image: $MERGED_IMAGE"
           mkdir -p firmware/mqtt
-          cp "$MERGED_IMAGE" firmware/mqtt/mqtt-firmware-merged.bin
-          test -s firmware/mqtt/mqtt-firmware-merged.bin
-          ls -lh firmware/mqtt/mqtt-firmware-merged.bin
-          sha256sum firmware/mqtt/mqtt-firmware-merged.bin
+          cp "$MERGED_IMAGE" firmware/mqtt/mqtt-aedes-v2-merged.bin
+          test -s firmware/mqtt/mqtt-aedes-v2-merged.bin
+          ls -lh firmware/mqtt/mqtt-aedes-v2-merged.bin
+          sha256sum firmware/mqtt/mqtt-aedes-v2-merged.bin
 
       - name: Upload merged firmware artifact
         uses: actions/upload-artifact@v4
         with:
           name: waveshare-mqtt-firmware
-          path: firmware/mqtt/mqtt-firmware-merged.bin
+          path: firmware/mqtt/mqtt-aedes-v2-merged.bin
           if-no-files-found: error
           retention-days: 30
 
@@ -81,21 +83,21 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          SHA="$(sha256sum firmware/mqtt/mqtt-firmware-merged.bin | awk '{print $1}')"
+          SHA="$(sha256sum firmware/mqtt/mqtt-aedes-v2-merged.bin | awk '{print $1}')"
           cat > firmware/mqtt/build-status.json <<JSON
           {
             "ready": true,
-            "version": "1.0.0",
+            "version": "2.0.0",
             "sha256": "$SHA",
             "message": "MQTT firmware build completed successfully."
           }
           JSON
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add firmware/mqtt/mqtt-firmware-merged.bin firmware/mqtt/build-status.json
+          git add firmware/mqtt/mqtt-aedes-v2-merged.bin firmware/mqtt/build-status.json
           if git diff --cached --quiet; then
             echo 'No firmware changes to commit.'
           else
-            git commit -m "Add compiled generic MQTT firmware"
+            git commit -m "Add compiled Aedes MQTT firmware"
             git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
