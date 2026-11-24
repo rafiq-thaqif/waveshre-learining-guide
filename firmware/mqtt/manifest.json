@@ -1,6 +1,6 @@
 {
-  "name": "Waveshare ESP32-S3 MQTT learning firmware",
-  "version": "1.0.0",
+  "name": "Waveshare ESP32-S3 Aedes MQTT learning firmware",
+  "version": "2.0.0",
   "new_install_prompt_erase": true,
   "new_install_improv_wait_time": 0,
   "builds": [
@@ -9,7 +9,7 @@
       "improv": false,
       "parts": [
         {
-          "path": "mqtt-firmware-merged.bin",
+          "path": "mqtt-aedes-v2-merged.bin",
           "offset": 0
         }
       ]
