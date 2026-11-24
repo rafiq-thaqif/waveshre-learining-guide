@@ -107,3 +107,5 @@
 .mqtt-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .mqtt-setup-card .sta-credential-grid{margin-bottom:14px}
 .mqtt-setup-card input{min-width:0}
+
+#mqtt-board-dashboard[aria-disabled="true"]{opacity:.45;cursor:not-allowed;pointer-events:none}
