@@ -1,5 +1,6 @@
 {
-  "ready": false,
+  "ready": true,
   "version": "2.0.0",
-  "message": "Run Build MQTT firmware in GitHub Actions for Aedes v2 before flashing."
+  "sha256": "6eb408052ed90c0639acd919b0e93ee887afac1ffb80e388ea25e4021ddb424c",
+  "message": "MQTT firmware build completed successfully."
 }
