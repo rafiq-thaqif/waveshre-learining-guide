@@ -554,6 +554,28 @@
 
 
 
+  // Company dashboard provisioning: same USB helpers as STA, distinct firmware protocol.
+  const guiFlash = $('#gui-flash');
+  if (guiFlash) {
+    const fields = ['gui-ssid','gui-wifi-pass','gui-user','gui-login-pass'].map(id => $('#' + id));
+    const send = $('#gui-send'), check = $('#gui-check'), build = $('#gui-build'), result = $('#gui-result'), link = $('#gui-link');
+    let ready = false, busy = false;
+    const values = () => fields.map(el => el.value);
+    function valid() {
+      const [ssid,wifi,user,password] = values();
+      return !!ssid.trim() && utf8Length(ssid)<=32 && (!wifi || utf8Length(wifi)>=8 && utf8Length(wifi)<=63) && !!user.trim() && utf8Length(user)<=29 && utf8Length(password)>=8 && utf8Length(password)<=29 && !values().some(v=>v.includes('\0'));
+    }
+    function controls(){guiFlash.disabled=!ready||busy;send.disabled=!ready||busy||!valid();check.disabled=busy;}
+    function message(text,state=''){result.textContent=text;result.classList.toggle('connected',state==='connected');result.classList.toggle('error',state==='error');link.hidden=true;link.removeAttribute('href');}
+    fields.forEach(f=>f.addEventListener('input',controls));
+    [['gui-wifi-toggle',fields[1]],['gui-login-toggle',fields[3]]].forEach(([id,el])=>$('#'+id).addEventListener('click',()=>{const show=el.type==='password';el.type=show?'text':'password';$('#'+id).textContent=show?'Hide':'Show';}));
+    controls();
+    (async()=>{try{const r=await fetch('./firmware/dashboard/build-status.json?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error();const d=await r.json();ready=d.ready===true&&d.version==='1.0.0';build.textContent=ready?'Company dashboard firmware is ready (v1.0.0).':(d.message||'Build the dashboard firmware first.');}catch(_){build.textContent='Dashboard firmware build unavailable. Check GitHub Actions.';}build.classList.toggle('ready',ready);controls();})();
+    async function exchange(command,predicate){let connection;try{connection=await openStaSerialPort();await new Promise(r=>setTimeout(r,350));await connection.writer.write(new TextEncoder().encode(command+'\n'));return await waitForStaJson(connection.reader,predicate,15000);}finally{await closeStaSerial(connection);}}
+    send.addEventListener('click',async()=>{if(busy||!ready||!valid())return;busy=true;controls();message('Select the Waveshare USB serial port.');try{const d=await exchange('GUI_CONFIG|'+values().map(hexEncodeUtf8).join('|'),v=>v.type==='gui_config_saved'||v.type==='gui_config_error');if(d.type!=='gui_config_saved'||d.version!=='1.0.0')throw new Error('Settings rejected. Check the fields and confirm the dashboard firmware finished installing.');fields[1].value='';fields[3].value='';fields[1].type='password';fields[3].type='password';$('#gui-wifi-toggle').textContent='Show';$('#gui-login-toggle').textContent='Show';message('Settings saved. The board is restarting. Allow around 30 seconds, then find its dashboard IP.');}catch(e){message(e.message||'Could not send dashboard settings.','error');}finally{busy=false;controls();}});
+    check.addEventListener('click',async()=>{if(busy)return;busy=true;controls();message('Select the Waveshare USB serial port.');try{const d=await exchange('GUI_STATUS',v=>v.type==='gui_status');if(d.version!=='1.0.0')throw new Error('Install Company Dashboard firmware first.');if(!d.files)throw new Error('Dashboard filesystem is not ready. Try a clean flash with full erase.');if(!d.configured)throw new Error('Send Wi-Fi and dashboard settings first.');const ip=d.wifi?d.ip:d.ethernet?d.ethIp:'';if(!d.http||!validIPv4(ip)||/^(0|127)\./.test(ip))throw new Error('Dashboard not connected yet. Check Wi-Fi settings, wait for startup and try again.');message('Dashboard ready. '+(d.wifi?'Wi-Fi':'Ethernet')+' IP: '+ip,'connected');link.href='http://'+ip+'/';link.textContent='Open Company Dashboard ('+ip+') ↗';link.hidden=false;}catch(e){message(e.message||'Could not read dashboard status.','error');}finally{busy=false;controls();}});
+  }
+
   // Lessons 2-6 from the reference learning sequence, adapted to this industrial board.
   let currentLesson = 0;
   const lessonIndex = $('#lesson-index');
