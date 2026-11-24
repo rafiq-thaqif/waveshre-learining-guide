@@ -1,5 +1,6 @@
 {
-  "ready": false,
+  "ready": true,
   "version": "1.0.0",
-  "message": "Run Build Company Dashboard firmware in GitHub Actions before flashing."
+  "sha256": "dabb3266fb808f52495dfab2c050269f4f3bb57684aad2549b3a4c3cb6df7ee9",
+  "message": "Company dashboard firmware and assets built successfully."
 }
