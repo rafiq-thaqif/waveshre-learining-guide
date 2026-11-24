@@ -1,0 +1,4 @@
+{
+  "ready": false,
+  "message": "MQTT firmware source added. Run Build MQTT firmware in GitHub Actions before flashing."
+}
