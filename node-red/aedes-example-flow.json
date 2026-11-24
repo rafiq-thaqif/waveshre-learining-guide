@@ -1,0 +1,231 @@
+[
+  {
+    "id": "wslesson",
+    "type": "tab",
+    "label": "Waveshare MQTT lesson",
+    "disabled": false,
+    "info": "One board per broker; use an isolated lab LAN. Configure matching broker credentials before deployment."
+  },
+  {
+    "id": "wsaedes",
+    "type": "aedes broker",
+    "z": "wslesson",
+    "name": "Aedes MQTT broker",
+    "mqtt_port": 1883,
+    "mqtt_ws_bind": "port",
+    "mqtt_ws_port": "",
+    "mqtt_ws_path": "",
+    "cert": "",
+    "key": "",
+    "ca": "",
+    "certname": "",
+    "keyname": "",
+    "caname": "",
+    "persistence_bind": "memory",
+    "dburl": "",
+    "persist_to_file": false,
+    "usetls": false,
+    "x": 230,
+    "y": 60,
+    "wires": [
+      [],
+      []
+    ]
+  },
+  {
+    "id": "wsbroker",
+    "type": "mqtt-broker",
+    "name": "Local Aedes",
+    "broker": "localhost",
+    "port": "1883",
+    "clientid": "",
+    "autoConnect": true,
+    "usetls": false,
+    "protocolVersion": "4",
+    "keepalive": "60",
+    "cleansession": true,
+    "birthTopic": "",
+    "birthQos": "0",
+    "birthPayload": "",
+    "closeTopic": "",
+    "closeQos": "0",
+    "closePayload": "",
+    "willTopic": "",
+    "willQos": "0",
+    "willPayload": ""
+  },
+  {
+    "id": "wsinject11",
+    "type": "inject",
+    "z": "wslesson",
+    "name": "CH1 ON",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "{\"data\":{\"CH1\":1}}",
+    "payloadType": "json",
+    "x": 150,
+    "y": 120,
+    "wires": [
+      [
+        "wsout1"
+      ]
+    ]
+  },
+  {
+    "id": "wsinject10",
+    "type": "inject",
+    "z": "wslesson",
+    "name": "CH1 OFF",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "{\"data\":{\"CH1\":0}}",
+    "payloadType": "json",
+    "x": 150,
+    "y": 180,
+    "wires": [
+      [
+        "wsout1"
+      ]
+    ]
+  },
+  {
+    "id": "wsout1",
+    "type": "mqtt out",
+    "z": "wslesson",
+    "name": "",
+    "topic": "waveshare/control",
+    "qos": "0",
+    "retain": "false",
+    "respTopic": "",
+    "contentType": "",
+    "userProps": "",
+    "correl": "",
+    "expiry": "",
+    "broker": "wsbroker",
+    "x": 400,
+    "y": 150,
+    "wires": []
+  },
+  {
+    "id": "wsinject21",
+    "type": "inject",
+    "z": "wslesson",
+    "name": "CH2 ON",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "{\"data\":{\"CH2\":1}}",
+    "payloadType": "json",
+    "x": 150,
+    "y": 260,
+    "wires": [
+      [
+        "wsout2"
+      ]
+    ]
+  },
+  {
+    "id": "wsinject20",
+    "type": "inject",
+    "z": "wslesson",
+    "name": "CH2 OFF",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "{\"data\":{\"CH2\":0}}",
+    "payloadType": "json",
+    "x": 150,
+    "y": 320,
+    "wires": [
+      [
+        "wsout2"
+      ]
+    ]
+  },
+  {
+    "id": "wsout2",
+    "type": "mqtt out",
+    "z": "wslesson",
+    "name": "",
+    "topic": "waveshare/control",
+    "qos": "0",
+    "retain": "false",
+    "respTopic": "",
+    "contentType": "",
+    "userProps": "",
+    "correl": "",
+    "expiry": "",
+    "broker": "wsbroker",
+    "x": 400,
+    "y": 290,
+    "wires": []
+  },
+  {
+    "id": "wsin",
+    "type": "mqtt in",
+    "z": "wslesson",
+    "name": "Board status",
+    "topic": "waveshare/status",
+    "qos": "0",
+    "datatype": "json",
+    "broker": "wsbroker",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 150,
+    "y": 430,
+    "wires": [
+      [
+        "wsdebug"
+      ]
+    ]
+  },
+  {
+    "id": "wsdebug",
+    "type": "debug",
+    "z": "wslesson",
+    "name": "Board status",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 400,
+    "y": 430,
+    "wires": []
+  }
+]
