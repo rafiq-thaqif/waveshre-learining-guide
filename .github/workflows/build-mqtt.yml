@@ -1,0 +1,101 @@
+name: Build MQTT firmware
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'firmware/mqtt/MAIN_MQTT/**'
+      - 'firmware/mqtt/manifest.json'
+      - '.github/workflows/build-mqtt.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build-mqtt:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install Arduino CLI
+        uses: arduino/setup-arduino-cli@v2
+
+      - name: Install ESP32 Arduino core
+        run: |
+          arduino-cli core update-index --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core install esp32:esp32@3.0.2 --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+
+      - name: Install MQTT library
+        run: arduino-cli lib install "PubSubClient@2.8"
+
+      - name: Compile Waveshare MQTT sketch
+        shell: bash
+        run: |
+          set -euo pipefail
+          FQBN='esp32:esp32:esp32s3:FlashSize=16M,PSRAM=opi,PartitionScheme=app3M_fat9M_16MB,FlashMode=qio,USBMode=hwcdc,CDCOnBoot=cdc,UploadSpeed=921600'
+          mkdir -p build/mqtt
+          arduino-cli compile --verbose --warnings all \
+            --fqbn "$FQBN" \
+            --build-path build/mqtt \
+            firmware/mqtt/MAIN_MQTT
+          echo '--- Binary files emitted by Arduino CLI ---'
+          find build/mqtt -type f -name '*.bin' -print | sort
+
+      - name: Prepare Arduino-generated merged flash image
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo '--- Locate Arduino CLI merged image ---'
+          MERGED_IMAGE="$(find build/mqtt -type f -name 'MAIN_MQTT.ino.merged.bin' -print -quit)"
+          if [[ -z "$MERGED_IMAGE" ]]; then
+            mapfile -t MERGED_CANDIDATES < <(find build/mqtt -type f -name '*.merged.bin' -print | sort)
+            if [[ ${#MERGED_CANDIDATES[@]} -eq 1 ]]; then
+              MERGED_IMAGE="${MERGED_CANDIDATES[0]}"
+            fi
+          fi
+          if [[ -z "$MERGED_IMAGE" || ! -s "$MERGED_IMAGE" ]]; then
+            echo '::error::Arduino CLI did not produce a non-empty merged firmware image.'
+            echo '--- Available build outputs ---'
+            find build/mqtt -type f -print | sort
+            exit 1
+          fi
+          echo "Using Arduino-generated merged image: $MERGED_IMAGE"
+          mkdir -p firmware/mqtt
+          cp "$MERGED_IMAGE" firmware/mqtt/mqtt-firmware-merged.bin
+          test -s firmware/mqtt/mqtt-firmware-merged.bin
+          ls -lh firmware/mqtt/mqtt-firmware-merged.bin
+          sha256sum firmware/mqtt/mqtt-firmware-merged.bin
+
+      - name: Upload merged firmware artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: waveshare-mqtt-firmware
+          path: firmware/mqtt/mqtt-firmware-merged.bin
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Mark firmware ready and commit binary
+        shell: bash
+        run: |
+          set -euo pipefail
+          SHA="$(sha256sum firmware/mqtt/mqtt-firmware-merged.bin | awk '{print $1}')"
+          cat > firmware/mqtt/build-status.json <<JSON
+          {
+            "ready": true,
+            "version": "1.0.0",
+            "sha256": "$SHA",
+            "message": "MQTT firmware build completed successfully."
+          }
+          JSON
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add firmware/mqtt/mqtt-firmware-merged.bin firmware/mqtt/build-status.json
+          if git diff --cached --quiet; then
+            echo 'No firmware changes to commit.'
+          else
+            git commit -m "Add compiled generic MQTT firmware"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
