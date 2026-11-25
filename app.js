@@ -152,6 +152,8 @@
   let serialBuffer = '';
   let readLoopActive = false;
 
+  // Local I/O is not part of the Connectivity page. Initialise its demo/USB bridge only when its UI exists.
+  if ($('#di-grid') && $('#do-grid')) {
   function logSerial(line) {
     const log = $('#serial-log');
     if (log.textContent === 'Waiting for USB connection…') log.textContent = '';
@@ -246,6 +248,7 @@
   }
   $('#usb-connect').addEventListener('click', connectSerial);
   $('#usb-disconnect').addEventListener('click', () => disconnectSerial(true));
+  }
 
 
   // Wi-Fi STA provisioning. Credentials remain in page memory only and are
@@ -288,7 +291,7 @@
   }
   async function openStaSerialPort() {
     if (!('serial' in navigator)) throw new Error('Web Serial is unavailable. Use Chrome or Edge on desktop over HTTPS.');
-    if (serialPort) throw new Error('Disconnect the Local I/O USB connection first, then try again.');
+    if (serialPort) throw new Error('The USB serial port is already in use. Close the other serial connection, then try again.');
     const port = await navigator.serial.requestPort();
     await port.open({ baudRate: 115200 });
     const reader = port.readable.getReader();
