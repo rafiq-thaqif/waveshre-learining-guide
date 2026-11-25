@@ -23,46 +23,8 @@
     ['Power', ['power']]
   ];
 
-  const lessons = [
-    {
-      id:2, title:'Flash two LEDs', subtitle:'Use two outputs in sequence', original:'Flash two LEDs',
-      intro:'Make two indicator lights take turns. On this industrial controller, the closest practical equivalent is to use DO1 and DO2 to control two correctly rated 24 V indicator lamps.',
-      concept:'A program can switch multiple outputs in a timed sequence. The board’s DO channels are sinking transistor outputs, so use suitable industrial indicator lamps or a correctly designed driver circuit — not bare LEDs connected directly to the terminals.',
-      steps:['Wire one compatible indicator lamp to DO1 and a second to DO2 using the appropriate supply and DO GND reference.','Install the lesson firmware using the browser flasher once the verified firmware package is available.','Run the sequence and observe DO1 and DO2 turn on alternately.'],
-      note:'Adaptation: the original ESP32 lesson uses two LEDs on GPIO pins. This board exposes isolated industrial DO channels instead.', demo:'leds'
-    },
-    {
-      id:3, title:'Guard the fridge', subtitle:'Detect a door opening with DI1', original:'Guard the fridge',
-      intro:'A reed switch detects whether a door is open or closed. Wire it as a dry-contact input to DI1, then use the program to trigger an indicator or alarm output.',
-      concept:'A reed switch is a magnetic contact. When the magnet moves away, the contact changes state. The controller reads that change through its optocoupler-isolated digital input.',
-      steps:['Connect the reed switch to the DI1 input circuit using the board’s supported input wiring method.','Read DI1 in the firmware and decide what should count as an open door.','Use DO1 to activate a suitable warning lamp, or use the onboard buzzer for an alert.'],
-      note:'Adaptation: the original lesson demonstrates a reed switch on a general-purpose ESP32 GPIO. Here it is connected to the industrial DI terminal; follow the Waveshare input wiring requirements.', demo:'reed'
-    },
-    {
-      id:4, title:'Use Wi-Fi', subtitle:'Open a control page from a browser', original:'Use Wi-Fi',
-      intro:'Give the controller network access and use a browser page to view input states or send output commands. This is where the AP and STA modes become useful.',
-      concept:'In Access Point mode, the board creates its own Wi-Fi network. In Station mode, the board joins an existing 2.4 GHz network. Both can support a local web interface, depending on the firmware.',
-      steps:['Choose AP for a direct laptop-to-board connection, or STA to join the lab router.','Configure the network details in the lesson firmware.','Open the board’s web interface and use the page to monitor DI states and control DO outputs.'],
-      note:'The reference lesson uses a tiny /toggle web endpoint. For this controller, the website should control DO1–DO8 and display the actual DI1–DI8 values.', demo:'wifi'
-    },
-    {
-      id:5, title:'Sound a siren', subtitle:'Use the onboard buzzer', original:'Sound a siren',
-      intro:'Create an audible alert using the buzzer already fitted inside the Waveshare enclosure. The buzzer is a board feature, so this exercise does not need an external speaker.',
-      concept:'A buzzer can be driven with a repeating on/off pattern or a tone sequence. The Waveshare interface table identifies GPIO46 as the buzzer control pin.',
-      steps:['Use the board-specific buzzer function from the official demo package.','Create a short repeating alert pattern in firmware.','Trigger the siren from an input event, a web command or a lesson button.'],
-      note:'The actual buzzer behaviour and driver calls must be taken from the official demo package; the browser preview below only illustrates the timing.', demo:'buzzer'
-    },
-    {
-      id:6, title:'Build a mini piano', subtitle:'Eight inputs, eight notes', original:'Build a mini piano',
-      intro:'Turn eight push buttons into a simple eight-note controller. Each button is wired to one of the isolated digital inputs; the onboard buzzer plays a different tone for each input.',
-      concept:'The original ESP32 mini-piano lesson uses capacitive-touch GPIOs. Those touch pins are not the user-facing field terminals on this industrial board, so this adaptation uses DI1–DI8 instead.',
-      steps:['Wire eight momentary push buttons to DI1–DI8 using the supported input circuit.','Map each input channel to a different note in the firmware.','Press the buttons and use the onboard buzzer to play a simple melody.'],
-      note:'Adaptation: this uses external dry-contact buttons and the onboard buzzer, rather than direct capacitive-touch pads.', demo:'piano'
-    }
-  ];
-
   // Navigation
-  const viewNames = ['home','meet','guide','lessons','reference'];
+  const viewNames = ['home','meet','guide'];
   function showView(name) {
     const target = viewNames.includes(name) ? name : 'home';
     $$('.view').forEach(view => view.classList.toggle('active', view.id === `view-${target}`));
@@ -554,7 +516,7 @@
 
 
 
-  // Company dashboard provisioning: same USB helpers as STA, distinct firmware protocol.
+  // Custom dashboard provisioning: same USB helpers as STA, distinct firmware protocol.
   const guiFlash = $('#gui-flash');
   if (guiFlash) {
     const fields = ['gui-ssid','gui-wifi-pass','gui-user','gui-login-pass'].map(id => $('#' + id));
@@ -588,57 +550,11 @@
     fields.forEach(f=>f.addEventListener('input',controls));
     [['gui-wifi-toggle',fields[1]],['gui-login-toggle',fields[3]]].forEach(([id,el])=>$('#'+id).addEventListener('click',()=>{const show=el.type==='password';el.type=show?'text':'password';$('#'+id).textContent=show?'Hide':'Show';}));
     controls();
-    (async()=>{try{const r=await fetch('./firmware/dashboard/build-status.json?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error();const d=await r.json();ready=d.ready===true&&d.version==='1.0.0';build.textContent=ready?'Company dashboard firmware is ready (v1.0.0).':(d.message||'Build the dashboard firmware first.');}catch(_){build.textContent='Dashboard firmware build unavailable. Check GitHub Actions.';}build.classList.toggle('ready',ready);controls();})();
-    async function exchange(command,predicate){let connection;try{connection=await openStaSerialPort();await new Promise(r=>setTimeout(r,350));await connection.writer.write(new TextEncoder().encode(command+'\n'));return await waitForStaJson(connection.reader,predicate,15000);}catch(error){if((error.message||'').includes('STA firmware is installed'))throw new Error('No Company Dashboard firmware response. Confirm the dashboard firmware was flashed, reconnect the USB-C cable, and select the Waveshare serial port.');throw error;}finally{await closeStaSerial(connection);}}
+    (async()=>{try{const r=await fetch('./firmware/dashboard/build-status.json?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error();const d=await r.json();ready=d.ready===true&&d.version==='1.0.0';build.textContent=ready?'Custom dashboard firmware is ready (v1.0.0).':(d.message||'Build the dashboard firmware first.');}catch(_){build.textContent='Dashboard firmware build unavailable. Check GitHub Actions.';}build.classList.toggle('ready',ready);controls();})();
+    async function exchange(command,predicate){let connection;try{connection=await openStaSerialPort();await new Promise(r=>setTimeout(r,350));await connection.writer.write(new TextEncoder().encode(command+'\n'));return await waitForStaJson(connection.reader,predicate,15000);}catch(error){if((error.message||'').includes('STA firmware is installed'))throw new Error('No Custom Dashboard firmware response. Confirm the dashboard firmware was flashed, reconnect the USB-C cable, and select the Waveshare serial port.');throw error;}finally{await closeStaSerial(connection);}}
     send.addEventListener('click',async()=>{if(busy||!valid())return;busy=true;controls();message('Select the Waveshare USB serial port.');try{const d=await exchange('GUI_CONFIG|'+values().map(hexEncodeUtf8).join('|'),v=>v.type==='gui_config_saved'||v.type==='gui_config_error');if(d.type!=='gui_config_saved'||d.version!=='1.0.0')throw new Error('Settings rejected. Check the fields and confirm the dashboard firmware finished installing.');fields[1].value='';fields[3].value='';fields[1].type='password';fields[3].type='password';$('#gui-wifi-toggle').textContent='Show';$('#gui-login-toggle').textContent='Show';message('Settings saved. The board is restarting. Allow around 30 seconds, then find its dashboard IP.');}catch(e){message(e.message||'Could not send dashboard settings.','error');}finally{busy=false;controls();}});
-    check.addEventListener('click',async()=>{if(busy)return;busy=true;controls();message('Select the Waveshare USB serial port.');try{const d=await exchange('GUI_STATUS',v=>v.type==='gui_status');if(d.version!=='1.0.0')throw new Error('Install Company Dashboard firmware first.');if(!d.files)throw new Error('Dashboard filesystem is not ready. Try a clean flash with full erase.');if(!d.configured)throw new Error('Send Wi-Fi and dashboard settings first.');const ip=d.wifi?d.ip:d.ethernet?d.ethIp:'';if(!d.http||!validIPv4(ip)||/^(0|127)\./.test(ip))throw new Error('Dashboard not connected yet. Check Wi-Fi settings, wait for startup and try again.');message('Dashboard ready. '+(d.wifi?'Wi-Fi':'Ethernet')+' IP: '+ip,'connected');link.href='http://'+ip+'/';link.textContent='Open Company Dashboard ('+ip+') ↗';link.hidden=false;}catch(e){message(e.message||'Could not read dashboard status.','error');}finally{busy=false;controls();}});
+    check.addEventListener('click',async()=>{if(busy)return;busy=true;controls();message('Select the Waveshare USB serial port.');try{const d=await exchange('GUI_STATUS',v=>v.type==='gui_status');if(d.version!=='1.0.0')throw new Error('Install Custom Dashboard firmware first.');if(!d.files)throw new Error('Dashboard filesystem is not ready. Try a clean flash with full erase.');if(!d.configured)throw new Error('Send Wi-Fi and dashboard settings first.');const ip=d.wifi?d.ip:d.ethernet?d.ethIp:'';if(!d.http||!validIPv4(ip)||/^(0|127)\./.test(ip))throw new Error('Dashboard not connected yet. Check Wi-Fi settings, wait for startup and try again.');message('Dashboard ready. '+(d.wifi?'Wi-Fi':'Ethernet')+' IP: '+ip,'connected');link.href='http://'+ip+'/';link.textContent='Open Custom Dashboard ('+ip+') ↗';link.hidden=false;}catch(e){message(e.message||'Could not read dashboard status.','error');}finally{busy=false;controls();}});
   }
-
-  // Lessons 2-6 from the reference learning sequence, adapted to this industrial board.
-  let currentLesson = 0;
-  const lessonIndex = $('#lesson-index');
-  lessonIndex.innerHTML = `<div class="lesson-index-title">LEARNING PATH · LESSONS 2–6</div>${lessons.map((lesson,i)=>`<button data-lesson="${i}" class="${i===0?'active':''}"><span class="lesson-num">${lesson.id}</span><span><strong>${lesson.title}</strong><small>${lesson.subtitle}</small></span></button>`).join('')}`;
-
-  function lessonDemo(lesson) {
-    if (lesson.demo === 'leds') return `<div class="lesson-demo"><p class="eyebrow">OUTPUT PREVIEW</p><h3>Two outputs, alternating</h3><div class="demo-led-row"><i class="demo-led" id="lesson-led-1"></i><i class="demo-led" id="lesson-led-2"></i></div><button class="demo-button" data-demo-action="alternate">Run sequence</button><p id="lesson-demo-note">Try the two simulated indicators.</p></div>`;
-    if (lesson.demo === 'reed') return `<div class="lesson-demo"><p class="eyebrow">INPUT PREVIEW</p><h3>Fridge door contact</h3><button class="demo-button" data-demo-action="reed">Toggle reed switch</button><p id="lesson-demo-note">Door closed · DI1 inactive</p><div class="demo-led-row"><i class="demo-led" id="lesson-alarm-led"></i></div></div>`;
-    if (lesson.demo === 'wifi') return `<div class="lesson-demo"><p class="eyebrow">NETWORK PREVIEW</p><h3>Choose a connection mode</h3><div class="demo-led-row"><button class="demo-button" data-demo-action="ap">Access Point</button><button class="demo-button" data-demo-action="sta">Station</button></div><p id="lesson-demo-note">Select a mode to see how the board connects.</p></div>`;
-    if (lesson.demo === 'buzzer') return `<div class="lesson-demo"><p class="eyebrow">BUZZER PREVIEW</p><h3>Onboard alert</h3><div class="demo-led-row"><i class="demo-led" id="lesson-buzzer-led"></i></div><button class="demo-button" data-demo-action="buzzer">Trigger alert pattern</button><p id="lesson-demo-note">The preview animates the buzzer state; actual sound requires lesson firmware.</p></div>`;
-    return `<div class="lesson-demo"><p class="eyebrow">INPUT PREVIEW</p><h3>Eight-button mini piano</h3><div class="piano-keys">${Array.from({length:8},(_,i)=>`<button class="demo-button piano-key" data-note="${i}">${i+1}</button>`).join('')}</div><p id="lesson-demo-note">Press a key to hear a simple browser tone. Hardware version uses DI1–DI8 and the onboard buzzer.</p></div>`;
-  }
-
-  function renderLesson(index) {
-    currentLesson = Math.max(0, Math.min(lessons.length - 1, index));
-    const lesson = lessons[currentLesson];
-    $$('.lesson-index button').forEach(btn => btn.classList.toggle('active', Number(btn.dataset.lesson) === currentLesson));
-    $('#lesson-view').innerHTML = `<p class="eyebrow">LESSON ${lesson.id} · ADAPTED FOR WAVESHARE 8DI / 8DO</p><h2>${lesson.title}</h2><p class="lesson-intro">${lesson.intro}</p><div class="lesson-body-grid"><div class="lesson-section"><h3>What you'll learn</h3><p>${lesson.concept}</p><h3>Steps</h3><ul>${lesson.steps.map(step=>`<li>${step}</li>`).join('')}</ul><div class="info-callout"><strong>Board-specific note:</strong> ${lesson.note}</div></div>${lessonDemo(lesson)}</div><div class="lesson-footer"><small>Lesson ${currentLesson+1} of ${lessons.length} · Original lesson theme: “${lesson.original}”</small><div><button id="lesson-prev" ${currentLesson===0?'disabled':''}>← Previous</button> <button class="primary" id="lesson-next">${currentLesson===lessons.length-1?'Finish':'Next lesson →'}</button></div></div>`;
-    $('#lesson-prev').addEventListener('click', () => renderLesson(currentLesson - 1));
-    $('#lesson-next').addEventListener('click', () => renderLesson(currentLesson === lessons.length - 1 ? 0 : currentLesson + 1));
-  }
-  lessonIndex.addEventListener('click', event => { const btn = event.target.closest('[data-lesson]'); if (btn) renderLesson(Number(btn.dataset.lesson)); });
-  $('#lesson-view').addEventListener('click', event => {
-    const action = event.target.closest('[data-demo-action]')?.dataset.demoAction;
-    if (action === 'alternate') {
-      const a = $('#lesson-led-1'); const b = $('#lesson-led-2'); let count = 0;
-      const timer = setInterval(() => { a.classList.toggle('lit', count % 2 === 0); b.classList.toggle('lit', count % 2 === 1); count++; if (count >= 8) clearInterval(timer); }, 420);
-      $('#lesson-demo-note').textContent = 'DO1 and DO2 are alternating in this browser preview.';
-    }
-    if (action === 'reed') {
-      const on = !$('#lesson-alarm-led').classList.contains('lit'); $('#lesson-alarm-led').classList.toggle('lit', on); $('#lesson-demo-note').textContent = on ? 'Door open · DI1 active · alert output requested.' : 'Door closed · DI1 inactive.';
-    }
-    if (action === 'ap') $('#lesson-demo-note').textContent = 'AP mode: the board creates a Wi-Fi hotspot. Your laptop connects directly to it.';
-    if (action === 'sta') $('#lesson-demo-note').textContent = 'STA mode: the board joins the lab router. Your laptop and board share the same network.';
-    if (action === 'buzzer') {
-      const led = $('#lesson-buzzer-led'); led.classList.add('lit'); $('#lesson-demo-note').textContent = 'Alert pattern preview active. The real board uses its onboard buzzer.'; setTimeout(()=>led.classList.remove('lit'),1800);
-    }
-  });
-  $('#lesson-view').addEventListener('click', event => {
-    const key = event.target.closest('[data-note]'); if (!key) return;
-    const frequencies = [262,294,330,349,392,440,494,523];
-    try { const AudioCtx = window.AudioContext || window.webkitAudioContext; const ctx = new AudioCtx(); const osc = ctx.createOscillator(); const gain = ctx.createGain(); osc.type='sine'; osc.frequency.value=frequencies[Number(key.dataset.note)]; gain.gain.value=0.06; osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime+0.22); osc.onended=()=>ctx.close(); } catch (_) {}
-    key.style.background = '#eaf4ff'; setTimeout(()=>key.style.background='',220);
-  });
-  renderLesson(0);
 
   const initial = location.hash.replace('#',''); showView(initial || 'home');
 })();
