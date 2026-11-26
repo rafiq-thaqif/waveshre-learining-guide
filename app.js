@@ -28,6 +28,14 @@
   function showView(name) {
     const target = viewNames.includes(name) ? name : 'home';
     $$('.view').forEach(view => view.classList.toggle('active', view.id === `view-${target}`));
+    if (target === 'guide') {
+      const tabs = $$('.guide-tab');
+      const panes = $$('.guide-pane');
+      const activePane = panes.find(pane => pane.classList.contains('active')) || panes[0];
+      const activeTab = tabs.find(tab => activePane && tab.dataset.guide === activePane.id.replace('guide-', '')) || tabs[0];
+      tabs.forEach(tab => tab.classList.toggle('active', tab === activeTab));
+      panes.forEach(pane => pane.classList.toggle('active', activePane && pane === activePane));
+    }
     $$('.nav-link').forEach(button => button.classList.toggle('active', button.dataset.nav === target));
     history.replaceState(null, '', `#${target}`);
     $('#main-nav').classList.remove('open'); $('#menu-toggle').setAttribute('aria-expanded','false');

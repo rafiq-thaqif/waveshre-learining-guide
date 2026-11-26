@@ -95,16 +95,7 @@
       </div>
 
 
-      <div class="shell guide-resource-panel card">
-        <div class="guide-resource-heading">
-          <div><p class="eyebrow">Useful resources</p><h2>Downloads &amp; Resources</h2><p>Official Waveshare documentation and example projects. These are optional references; the learning modules below include browser-based firmware installation where a verified package is available.</p></div>
-        </div>
-        <div class="guide-resource-links">
-          <a href="https://docs.waveshare.com/ESP32-S3-POE-ETH-8DI-8DO/Arduino" target="_blank" rel="noreferrer"><strong>Arduino Demo Guide</strong><span>Board setup, example projects and configuration notes ↗</span></a>
-          <a href="https://files.waveshare.com/wiki/ESP32-S3-POE-ETH-8DI-8DO/ESP32-S3-POE-ETH-8DI-8DO-Demo.zip" target="_blank" rel="noreferrer"><strong>Official Demo ZIP</strong><span>Original source code, libraries and factory-test firmware ↗</span></a>
-          <a href="https://docs.waveshare.com/ESP32-S3-POE-ETH-8DI-8DO/Firmware-Flashing" target="_blank" rel="noreferrer"><strong>Firmware Flashing Notes</strong><span>Manufacturer's reference for download mode and flashing ↗</span></a>
-        </div>
-      </div>
+
 
       <div class="shell guide-tabs" role="tablist" aria-label="Connectivity sections">
         <button class="guide-tab active" data-guide="ap">Wi-Fi Access Point</button>
@@ -115,7 +106,7 @@
 
       <div class="shell guide-content">
         <!-- AP -->
-        <div class="guide-pane" id="guide-ap">
+        <div class="guide-pane active" id="guide-ap">
           <div class="guide-intro-row"><div><p class="eyebrow">Network mode 01 · Instructor demonstration</p><h2>Wi-Fi Access Point</h2><p>In Access Point mode, the Waveshare creates its own Wi-Fi network and hosts a local web dashboard. This is useful for direct one-to-one access when no router is available.</p></div><div class="mode-illustration">BOARD <span>→</span> LAPTOP</div></div>
           <div class="network-explain-grid">
             <div class="card network-card"><p class="eyebrow">How it works</p><h3>The board becomes the hotspot</h3><div class="network-flow"><div class="network-node board-node">Waveshare<br><small>Wi-Fi AP</small></div><div class="network-arrow">→</div><div class="network-node laptop-node">Laptop / Phone<br><small>Connected directly</small></div></div><p>No office router is required. The computer joins the Waveshare's own network and opens the dashboard hosted by the board.</p></div>
@@ -192,95 +183,149 @@
           </div>
           <div class="card compare-card"><strong>Dashboard integration note</strong><p>This is an example of a custom web dashboard hosted by the Waveshare. Once it is installed, continue to MQTT &amp; Node-RED to configure its built-in MQTT client without flashing again. Test output polarity with external loads disconnected before controlling any connected equipment.</p></div>
         </div>        <!-- MQTT -->
+        <!-- MQTT & NODE-RED: Custom Dashboard firmware only -->
         <div class="guide-pane" id="guide-mqtt">
-          <div class="guide-intro-row"><div><p class="eyebrow">Network mode 04</p><h2>MQTT &amp; Node-RED</h2><p>Connect the installed Custom Dashboard to Aedes, inspect live channel messages and control outputs through Node-RED or MQTT Explorer.</p></div><div class="mode-illustration">PUBLISH <span>↔</span> SUBSCRIBE</div></div>
+          <div class="guide-intro-row">
+            <div>
+              <p class="eyebrow">Connectivity · MQTT integration</p>
+              <h2>MQTT &amp; Node-RED</h2>
+              <p>Connect the installed Custom Dashboard to an MQTT broker, monitor the eight digital inputs and control the eight digital outputs through Node-RED.</p>
+            </div>
+            <div class="mode-illustration">PUBLISH <span>↔</span> SUBSCRIBE</div>
+          </div>
 
-          <div class="card mqtt-flow-card"><div class="mqtt-flow"><div class="mqtt-node">Waveshare board<small>Custom Dashboard firmware<br>Publishes DI / DO states</small></div><div class="mqtt-arrow">↔</div><div class="mqtt-node broker"><strong>Aedes MQTT broker</strong><small>Inside Node-RED<br>TCP port 1883</small></div><div class="mqtt-arrow">↔</div><div class="mqtt-node dashboard"><strong>Node-RED / MQTT Explorer</strong><small>Publish commands<br>Subscribe to channel topics</small></div></div></div>
-          <div class="network-explain-grid">
-            <div class="card network-card"><p class="eyebrow">How it works</p><h3>Publish and subscribe</h3><p>The Custom Dashboard firmware acts as an MQTT client. It publishes channel states and subscribes to the configured digital output topics. Aedes forwards messages between the board, Node-RED and MQTT Explorer.</p><p>For this exercise, use plain text <code>1</code> and <code>0</code> on individual topics such as <code>esp32/do1</code>, not the JSON commands from the standalone exercise.</p></div>
-            <div class="card network-card"><p class="eyebrow">Before you begin</p><h3>Keep the Custom Dashboard installed</h3><p>Complete the Custom Dashboard tab first and open the board's web interface. No additional flashing is required. Keep the PC and board on the same trusted, isolated training network.</p><div class="info-callout">Use one board per isolated broker for these default topics. Disconnect all external loads. This firmware does not send broker login credentials; use anonymous TCP only for an isolated lab, never expose port 1883 to the internet.</div></div>
+          <div class="card network-card mqtt-architecture-card">
+            <p class="eyebrow">System overview</p>
+            <h3>How the connection works</h3>
+            <p>The PC runs Node-RED and the Aedes broker. The Waveshare connects to Aedes using the PC's LAN IP address. Node-RED's MQTT nodes connect to the broker locally.</p>
+            <svg class="mqtt-architecture-svg" viewBox="0 0 900 300" role="img" aria-label="Architecture showing Node-RED and MQTT Explorer on the computer connected to an Aedes MQTT broker, which exchanges messages with the Waveshare Custom Dashboard over the local network">
+              <defs>
+                <marker id="mqttArrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="none" stroke="#718096" stroke-width="1.2"/></marker>
+              </defs>
+              <rect x="12" y="12" width="560" height="276" rx="16" fill="#f7f9fc" stroke="#d9e2ec" stroke-width="2"/>
+              <text x="34" y="40" font-size="16" font-weight="700" fill="#27364a">Your computer</text>
+              <rect x="35" y="60" width="235" height="78" rx="11" fill="#eaf1fb" stroke="#b9cce4" stroke-width="2"/>
+              <text x="152" y="91" text-anchor="middle" font-size="17" font-weight="700" fill="#27466c">Node-RED</text>
+              <text x="152" y="116" text-anchor="middle" font-size="13" fill="#53677f">Editor: localhost:1880</text>
+              <rect x="314" y="60" width="230" height="78" rx="11" fill="#f2edfb" stroke="#d6c9ed" stroke-width="2"/>
+              <text x="429" y="91" text-anchor="middle" font-size="17" font-weight="700" fill="#5c4385">Aedes broker</text>
+              <text x="429" y="116" text-anchor="middle" font-size="13" fill="#75648e">MQTT TCP: port 1883</text>
+              <path d="M270 99 H309" stroke="#718096" stroke-width="2.5" marker-end="url(#mqttArrow)"/>
+              <text x="290" y="86" text-anchor="middle" font-size="10" fill="#718096">MQTT</text>
+              <rect x="35" y="174" width="235" height="76" rx="11" fill="#edf7f0" stroke="#c9e5d2" stroke-width="2"/>
+              <text x="152" y="204" text-anchor="middle" font-size="16" font-weight="700" fill="#286347">MQTT Explorer</text>
+              <text x="152" y="228" text-anchor="middle" font-size="12" fill="#5f7d6d">Optional test client</text>
+              <path d="M270 211 H290 V150 H429 V143" stroke="#718096" stroke-width="2" fill="none" marker-end="url(#mqttArrow)"/>
+              <rect x="612" y="60" width="270" height="190" rx="16" fill="#f3f8f5" stroke="#b9d9c4" stroke-width="2"/>
+              <text x="747" y="91" text-anchor="middle" font-size="17" font-weight="700" fill="#245d3f">Waveshare ESP32-S3</text>
+              <text x="747" y="116" text-anchor="middle" font-size="14" fill="#4f7160">Custom Dashboard firmware</text>
+              <rect x="642" y="139" width="210" height="39" rx="7" fill="#fff" stroke="#d4e4d9"/>
+              <text x="747" y="163" text-anchor="middle" font-size="13" fill="#365b47">Publishes DI / DO states</text>
+              <rect x="642" y="190" width="210" height="39" rx="7" fill="#fff" stroke="#d4e4d9"/>
+              <text x="747" y="214" text-anchor="middle" font-size="13" fill="#365b47">Receives DO commands</text>
+              <path d="M544 99 H606" stroke="#718096" stroke-width="2.5" marker-end="url(#mqttArrow)"/>
+              <path d="M606 221 H582 V150 H544" stroke="#718096" stroke-width="2.5" fill="none" marker-end="url(#mqttArrow)"/>
+              <text x="575" y="82" text-anchor="middle" font-size="10" fill="#718096">LAN</text>
+              <text x="575" y="242" text-anchor="middle" font-size="10" fill="#718096">LAN</text>
+              <text x="450" y="276" text-anchor="middle" font-size="11" fill="#6b7788">Node-RED uses localhost · The board uses the PC's LAN IPv4 address</text>
+            </svg>
+            <div class="mqtt-legend"><span><i class="mqtt-dot mqtt-blue"></i> Node-RED editor</span><span><i class="mqtt-dot mqtt-purple"></i> MQTT broker</span><span><i class="mqtt-dot mqtt-green"></i> Board / optional test client</span></div>
           </div>
+
+          <div class="card mqtt-software-panel">
+            <div class="installer-title-row">
+              <div><p class="eyebrow">Software setup</p><h3>Install the applications you need</h3><p>Node.js and Node-RED are required. Aedes is installed as a Node-RED add-on. MQTT Explorer is optional and is useful for inspecting messages.</p></div>
+              <span class="firmware-chip">Windows guide</span>
+            </div>
+            <div class="mqtt-software-grid">
+              <article class="mqtt-software-card">
+                <div class="mqtt-software-top"><span class="mqtt-software-number">01</span><span class="mqtt-required">Required</span></div>
+                <h4>Node.js (LTS)</h4>
+                <p>Node.js provides the runtime and npm package manager needed to install Node-RED. Use Node.js LTS 20 or newer and Node-RED 3.0 or newer for the current Aedes package.</p>
+                <a class="button secondary" href="https://nodejs.org/en/download" target="_blank" rel="noopener noreferrer">Download Node.js ↗</a>
+                <ol class="clean-steps"><li>Download the Windows installer (.msi) for the LTS release.</li><li>Run the installer and accept the standard options.</li><li>Close and reopen PowerShell, then check the installation:</li></ol>
+                <pre class="mqtt-code"><code>node --version
+npm --version</code></pre>
+              </article>
+              <article class="mqtt-software-card">
+                <div class="mqtt-software-top"><span class="mqtt-software-number">02</span><span class="mqtt-required">Required</span></div>
+                <h4>Node-RED</h4>
+                <p>Node-RED does not need a separate desktop installer for this setup. Install it through npm after installing Node.js.</p>
+                <a class="button secondary" href="https://nodered.org/docs/getting-started/windows" target="_blank" rel="noopener noreferrer">Official Windows installation guide ↗</a>
+                <p class="mqtt-command-label">In PowerShell, run:</p>
+                <pre class="mqtt-code"><code>npm install -g node-red</code></pre>
+                <p class="mqtt-command-label">Start Node-RED:</p>
+                <pre class="mqtt-code"><code>node-red</code></pre>
+                <p>Keep the terminal open, then open <a href="http://localhost:1880" target="_blank" rel="noopener noreferrer">http://localhost:1880</a> in your browser.</p>
+              </article>
+              <article class="mqtt-software-card">
+                <div class="mqtt-software-top"><span class="mqtt-software-number">03</span><span class="mqtt-required">Required add-on</span></div>
+                <h4>Aedes MQTT broker</h4>
+                <p>Aedes is the MQTT broker used in this guide. It is not a separate Windows application; install its Node-RED palette package.</p>
+                <a class="button secondary" href="https://flows.nodered.org/node/node-red-contrib-aedes" target="_blank" rel="noopener noreferrer">Aedes package information ↗</a>
+                <ol class="clean-steps"><li>In Node-RED, open Menu → Manage palette.</li><li>Select the Install tab.</li><li>Search for <code>node-red-contrib-aedes</code>.</li><li>Click Install and wait for it to finish.</li></ol>
+                <p class="mqtt-small-note">You do not need to install Mosquitto as well. The supplied flow starts Aedes on port 1883.</p>
+              </article>
+              <article class="mqtt-software-card">
+                <div class="mqtt-software-top"><span class="mqtt-software-number">04</span><span class="mqtt-optional">Optional</span></div>
+                <h4>MQTT Explorer</h4>
+                <p>A desktop MQTT client for viewing topic trees and manually publishing test messages. Node-RED can perform the main exercise without it.</p>
+                <a class="button secondary" href="https://mqtt-explorer.com/download/" target="_blank" rel="noopener noreferrer">Download MQTT Explorer ↗</a>
+                <ol class="clean-steps"><li>Download the installer for your operating system.</li><li>Run the installer and open MQTT Explorer.</li><li>Connect to the broker using the PC's LAN IP and port 1883.</li></ol>
+              </article>
+            </div>
+            <div class="info-callout mqtt-safety-note"><strong>Network and security:</strong> The supplied Custom Dashboard firmware connects to MQTT without a broker username or password. For this exercise, use only a trusted private LAN, keep the broker off the public internet, do not port-forward port 1883, and allow inbound TCP 1883 only on the private network if Windows Firewall prompts you. Do not disable the firewall entirely.</div>
+          </div>
+
           <div class="card sta-setup-card mqtt-setup-card">
-            <details class="mqtt-prerequisites">
-              <summary><strong>Don't have Node-RED, Aedes or MQTT Explorer yet?</strong><small>Open for downloads and installation instructions.</small></summary>
-              <div class="mqtt-prereq-content">
-                <p><strong>Node.js and Node-RED:</strong> install a supported Node.js LTS compatible with your Node-RED and Aedes versions. Run <code>npm install -g node-red</code> in a terminal, then <code>node-red -D uiHost=127.0.0.1</code>. Keep the terminal open.</p>
-                <div class="mqtt-actions"><a class="button secondary" href="https://nodejs.org/en/download" target="_blank" rel="noopener noreferrer">Download Node.js ↗</a><a class="button secondary" href="https://nodered.org/docs/getting-started/local" target="_blank" rel="noopener noreferrer">Install Node-RED ↗</a></div>
-                <p><strong>Aedes:</strong> open Node-RED, select Menu → Manage palette → Install, search <code>node-red-contrib-aedes</code> and install it. Mosquitto is not required for this route.</p>
-                <p><strong>MQTT Explorer (optional):</strong> install this desktop MQTT client to inspect messages and publish test commands independently of the Node-RED controls.</p>
-                <div class="mqtt-actions"><a class="button secondary" href="https://flows.nodered.org/node/node-red-contrib-aedes" target="_blank" rel="noopener noreferrer">Aedes setup ↗</a><a class="button secondary" href="https://mqtt-explorer.com/" target="_blank" rel="noopener noreferrer">Download MQTT Explorer ↗</a></div>
-              </div>
-            </details>
-            <div class="sta-step-block"><div class="sta-step-heading"><span>01</span><div><strong>Start Node-RED and Aedes</strong><small>Download the flow made specifically for the Custom Dashboard.</small></div></div>
+            <div class="sta-step-block mqtt-step-first">
+              <div class="sta-step-heading"><span>01</span><div><strong>Import the Custom Dashboard flow and start Aedes</strong><small>The JSON includes the Aedes broker node, eight output controls and eight input/output state monitors. It does not install firmware.</small></div></div>
               <div class="mqtt-actions"><a class="button primary" href="./node-red/custom-dashboard-mqtt-flow-with-aedes.json" download="custom-dashboard-mqtt-flow-with-aedes.json">Download Custom Dashboard MQTT Flow (.json)</a><a class="button secondary" href="http://localhost:1880" target="_blank" rel="noopener noreferrer">Open Node-RED ↗</a></div>
-              <ol class="clean-steps"><li>Install the Aedes palette node if needed. In Node-RED, select Menu → Import, select the downloaded JSON and import it.</li><li>Check Aedes uses TCP port <code>1883</code>, memory persistence and no TLS. Use no broker credentials for this isolated test. Only one broker may listen on port 1883; stop Mosquitto or remove/disable any duplicate Aedes node before deploying.</li><li>Click Deploy. The MQTT In and MQTT Out nodes should report connected. Their broker address is <code>localhost:1883</code>.</li></ol>
+              <ol class="clean-steps"><li>Make sure the Aedes palette package is installed (Software Setup, item 03).</li><li>In Node-RED, choose Menu → Import → select the downloaded JSON file → Import.</li><li>Confirm the Aedes broker node is configured for TCP port <code>1883</code> with memory persistence and no TLS. Keep authentication disabled for this firmware's current MQTT client.</li><li>Click Deploy. The Aedes broker and MQTT nodes should start. The MQTT nodes should show <strong>connected</strong>.</li></ol>
+              <p class="sta-step-help">Only one broker can listen on port 1883 at a time. Stop Mosquitto or any other Aedes instance before deploying this broker. Do not import a second broker flow on the same port.</p>
             </div>
-            <div class="sta-step-block"><div class="sta-step-heading"><span>02</span><div><strong>Configure MQTT in the Custom Dashboard</strong><small>Find your PC's LAN IPv4 address with <code>ipconfig</code> on Windows (or network settings).</small></div></div>
-              <ol class="clean-steps"><li>Open the board-hosted Custom Dashboard, log in and select IoT Config / IoT Configuration.</li><li>Under MQTT Broker → Broker Connection, choose <strong>Local Broker</strong>, protocol <strong>TCP (plain, port 1883)</strong>, Broker IP = your PC's actual LAN IPv4 (e.g. <code>192.168.1.100</code>), Port = <code>1883</code>. Do not enter localhost on the board.</li><li>Under DI / DO MQTT Topics, use <code>esp32/di1</code> through <code>esp32/di8</code> and <code>esp32/do1</code> through <code>esp32/do8</code>, matching the downloaded flow exactly. Set DI1 Pub ms to <code>1000</code> for the test; leave all other intervals at <code>0</code>.</li><li>Click Save MQTT Config. If you changed topics, restart the board with its RESET button after saving so it subscribes to the new topics. Wait for the dashboard to reconnect, reopen it if necessary, and confirm the Active Broker shows Connected.</li></ol>
-              <p class="sta-step-help">Pub ms = 0 publishes on change; 1000 publishes every second. Use the DI heartbeat rather than periodic DO commands for this test.</p>
-            </div>
-            <div class="sta-step-block"><div class="sta-step-heading"><span>03</span><div><strong>Verify messages from the board</strong><small>No external sensors or lamps are needed for this communication test.</small></div></div>
-              <ol class="clean-steps"><li>Open the Node-RED Debug sidebar (bug icon), ensure the channel Debug node is enabled and select all nodes or the current flow.</li><li>With no Inject buttons pressed, watch for repeated <code>esp32/di1</code> messages (typically <code>0</code> on an inactive input). This verifies the board is publishing to the broker.</li><li>Optional: open MQTT Explorer with protocol mqtt://, Host <code>localhost</code>, Port <code>1883</code>, encryption off and blank credentials. Connect and inspect the <code>esp32</code> topic tree.</li></ol>
-            </div>
-            <div class="sta-step-block"><div class="sta-step-heading"><span>04</span><div><strong>Control digital output DO1</strong><small>Test with all external loads disconnected.</small></div></div>
-              <ol class="clean-steps"><li>In Node-RED, click the DO1 ON Inject button. It publishes string <code>1</code> to <code>esp32/do1</code> with QoS 0 and retain disabled.</li><li>Open the actual Custom Dashboard homepage. Check that DO1 changes to ON. Click DO1 OFF in Node-RED and confirm OFF. Refresh the dashboard if needed.</li><li>Alternatively, in MQTT Explorer's Publish panel, use Topic <code>esp32/do1</code>, format raw, payload <code>1</code> or <code>0</code>, retain off, then Publish. Repeat for DO2–DO8 only after DO1 works.</li></ol>
-              <p class="sta-step-help">Node-RED also receives its own published DO commands. A Debug message alone does not prove the board responded. Check the actual board dashboard state; a physical load test is a separate exercise.</p>
-            </div>
-            <div class="sta-step-block"><div class="sta-step-heading"><span>05</span><div><strong>Troubleshoot and finish</strong><small>Keep the firmware installed and check the connection first.</small></div></div>
-              <ol class="clean-steps"><li>Disconnected: check Aedes is deployed, the PC LAN IP and port match, the broker is reachable, and the firewall allows the lab's inbound TCP 1883 traffic. Do not disable the firewall entirely.</li><li>Connected but no DI messages: check Pub ms, save the settings, ensure the MQTT In node is connected and the Debug sidebar is not filtered.</li><li>DO remains OFF: compare the exact topic and raw payload, restart after saving topics, and check enabled output logic rules that might override commands. Try MQTT Explorer to isolate Node-RED.</li><li>After testing, send OFF to the outputs, restore DI1 Pub ms to 0 if periodic reporting is no longer needed, and save. Stop the lab broker when finished.</li></ol>
-              <p class="sta-step-help">This lesson covers the installed dashboard's DI/DO MQTT interface. The counter-reset topic described in some manual revisions is not implemented in this supplied firmware.</p>
-            </div>
-          </div>
-          <details class="card mqtt-prerequisites"><summary><strong>Optional: standalone Waveshare MQTT exercise</strong><small>Different firmware and JSON protocol — not required for Custom Dashboard users.</small></summary>
-          <div class="mqtt-prereq-content"><p><strong>Warning:</strong> Installing the standalone MQTT firmware below replaces the Custom Dashboard firmware and may erase settings. Do not flash it if you want to keep using your installed Custom Dashboard. Use only one Aedes broker on port 1883. The following flow is not compatible with the Custom Dashboard's individual channel topics.</p></div>
-          <div class="card mqtt-flow-card"><div class="mqtt-flow"><div class="mqtt-node">Waveshare board<small>Publishes waveshare/status<br>Subscribes to waveshare/control</small></div><div class="mqtt-arrow">↔</div><div class="mqtt-node broker"><strong>Aedes MQTT broker</strong><small>Inside Node-RED<br>TCP port 1883</small></div><div class="mqtt-arrow">↔</div><div class="mqtt-node dashboard"><strong>Node-RED</strong><small>Inject / MQTT Out<br>MQTT In / Debug</small></div></div></div>
-          <div class="network-explain-grid">
-            <div class="card network-card"><p class="eyebrow">Simple explanation</p><h3>Think of the broker as a post office</h3><p>Node-RED publishes JSON commands to <code>waveshare/control</code>. The board subscribes to that topic and reports its state on <code>waveshare/status</code>. The broker delivers messages between them.</p><p>Publish means send; subscribe means listen.</p></div>
-            <div class="card network-card"><p class="eyebrow">Local network setup</p><h3>Localhost and LAN IP</h3><p>Open Node-RED at <code>http://localhost:1880</code>. Its MQTT nodes connect to Aedes at <code>localhost:1883</code>. The Waveshare uses the PC's actual LAN IPv4 address, not localhost.</p><div class="info-callout">Use one board per isolated learning broker. Fixed topics are shared by all clients on that broker.</div></div>
-          </div>
-          <div class="card sta-setup-card mqtt-setup-card">
-            <details class="mqtt-prerequisites">
-              <summary><strong>Don't have Node-RED or an MQTT broker yet?</strong><small>Open for software downloads and setup. Already installed? Skip to Step 1.</small></summary>
-              <div class="mqtt-prereq-content">
-                <p><strong>1. Node.js and Node-RED</strong> — Install a supported Node.js LTS (20 or newer for current Aedes), then run <code>npm install -g node-red</code> in a terminal. Start Node-RED with <code>node-red -D uiHost=127.0.0.1</code> and keep the terminal open.</p>
-                <div class="mqtt-actions"><a class="button secondary" href="https://nodejs.org/en/download" target="_blank" rel="noopener noreferrer">Download Node.js ↗</a><a class="button secondary" href="https://nodered.org/docs/getting-started/local" target="_blank" rel="noopener noreferrer">Install Node-RED ↗</a><a class="button secondary" href="http://localhost:1880" target="_blank" rel="noopener noreferrer">Open Node-RED ↗</a></div>
-                <p><strong>2. Aedes MQTT broker</strong> — In Node-RED choose Menu → Manage palette → Install, search <code>node-red-contrib-aedes</code> and install. No separate Mosquitto or dashboard package is required.</p>
-                <div class="mqtt-actions"><a class="button secondary" href="https://flows.nodered.org/node/node-red-contrib-aedes" target="_blank" rel="noopener noreferrer">Aedes installation guide ↗</a></div>
+            <div class="sta-step-block">
+              <div class="sta-step-heading"><span>02</span><div><strong>Configure MQTT in the Custom Dashboard</strong><small>Use the computer's LAN address for the board; do not enter localhost on the Waveshare.</small></div></div>
+              <div class="mqtt-address-visual">
+                <div><span>Node-RED MQTT nodes</span><strong>localhost:1883</strong><small>Broker is on the same computer</small></div>
+                <div class="mqtt-address-arrow">↔</div>
+                <div><span>Waveshare MQTT settings</span><strong>PC LAN IPv4:1883</strong><small>Example: 192.168.1.100:1883</small></div>
               </div>
-            </details>
-            <div class="sta-step-block"><div class="sta-step-heading"><span>01</span><div><strong>Start Node-RED &amp; Aedes</strong><small>Import the example flow first to start the broker. The flow includes CH1/CH2 ON/OFF Inject nodes and MQTT status monitoring.</small></div></div>
-              <div class="mqtt-actions"><button class="button primary" id="mqtt-download">Download Example Flow (.json)</button><a class="button secondary" href="http://localhost:1880" target="_blank" rel="noopener noreferrer">Open Node-RED ↗</a></div>
-              <ol class="clean-steps"><li>Install Aedes using the setup bubble if needed. Choose Menu → Import, select the downloaded JSON, then Import.</li><li>Double-click the Aedes broker node. Check MQTT port 1883 (or the port selected below), leave WebSocket blank, and use memory persistence. If a broker is already running on that port, stop it or remove the imported Aedes node and use your existing Aedes broker. Do not run Mosquitto on the same port.</li><li>Recommended: set a unique lab username and password under Aedes Security. In the MQTT Out node, edit the shared MQTT server configuration, Security tab, and enter the same credentials. Leave both blank only for an isolated, temporary test network with no real loads.</li><li>Click Deploy. Check that MQTT Out and MQTT In show connected. Aedes counts connected MQTT clients, not I/O channels.</li></ol>
-              <p class="sta-step-help">Use a trusted isolated LAN; restrict the PC firewall to the lab network and broker port. MQTT is not encrypted in this lesson. Never port-forward it or use it for machinery control.</p>
+              <ol class="clean-steps"><li>On Windows, open Command Prompt or PowerShell and run <code>ipconfig</code>. Find the IPv4 address under the active Wi-Fi or Ethernet adapter.</li><li>Open the Waveshare's Custom Dashboard, sign in and go to <strong>IoT Configuration → MQTT Broker</strong>.</li><li>Select <strong>Local Broker</strong> and protocol <strong>TCP</strong>. Enter the PC's IPv4 address as Broker IP and <code>1883</code> as the port.</li><li>Under DI / DO MQTT Topics, use <code>esp32/di1</code> through <code>esp32/di8</code> and <code>esp32/do1</code> through <code>esp32/do8</code>, matching the supplied flow.</li><li>Set DI1 <strong>Pub ms</strong> to <code>1000</code> for the initial test. Leave the other publish intervals at <code>0</code>. Save the configuration. If you changed topics, press RESET on the board so it reconnects and subscribes to the saved topics.</li></ol>
+              <p class="sta-step-help">Pub ms = 0 publishes when the state changes; 1000 publishes once per second. Use the DI heartbeat for the first communication test, not periodic output commands.</p>
             </div>
-            <div class="sta-step-block"><div class="sta-step-heading"><span>02</span><div><strong>Install MQTT firmware</strong><small>Connect the board with a data USB-C cable in desktop Chrome or Edge. Disconnect field loads before flashing. This replaces the previous firmware.</small></div></div>
-              <div class="sta-build-status" id="mqtt-build-status" role="status">Checking MQTT firmware build…</div>
-              <esp-web-install-button class="waveshare-install-button" manifest="./firmware/mqtt/manifest.json?v=2"><button slot="activate" id="mqtt-flash" class="button primary guide-install-activate" disabled>Install MQTT Firmware</button></esp-web-install-button>
-              <p class="sta-step-help">No Arduino IDE required. This reconstructed learning firmware implements the reference command format; it is not the original MAIN_MQTT_ALL source.</p>
-            </div>
-            <div class="sta-step-block"><div class="sta-step-heading"><span>03</span><div><strong>Configure Wi-Fi and MQTT</strong><small>Use ipconfig (Windows) or network settings to find the PC's LAN IPv4 address. Use the same 2.4 GHz-capable network as the board.</small></div></div>
-              <div class="sta-credential-grid">
-                <label class="sta-field"><span>Wi-Fi SSID</span><input id="mqtt-ssid" maxlength="32" autocomplete="off" placeholder="2.4 GHz network name"></label>
-                <label class="sta-field"><span>Wi-Fi password</span><input id="mqtt-wifi-pass" type="password" maxlength="63" autocomplete="new-password" placeholder="Network password"></label>
-                <label class="sta-field"><span>PC / broker LAN IPv4</span><input id="mqtt-host" placeholder="192.168.1.100" autocomplete="off"></label>
-                <label class="sta-field"><span>Broker port (same as Aedes)</span><input id="mqtt-port" type="number" min="1" max="65535" value="1883"></label>
-                <label class="sta-field"><span>MQTT client ID</span><input id="mqtt-device" maxlength="48" autocomplete="off" value="waveshare_esp32"></label>
-                <label class="sta-field"><span>Broker username (if configured)</span><input id="mqtt-user" maxlength="64" autocomplete="off"></label>
-                <label class="sta-field"><span>Broker password (if configured)</span><input id="mqtt-pass" type="password" maxlength="128" autocomplete="new-password" placeholder="Aedes password"></label>
+            <div class="sta-step-block">
+              <div class="sta-step-heading"><span>03</span><div><strong>Verify messages from the Waveshare</strong><small>No external sensors, lamps or other field devices are required for this network test.</small></div></div>
+              <ol class="clean-steps"><li>In Node-RED, open the Debug sidebar and make sure the <strong>Custom Dashboard channel states</strong> Debug node is enabled.</li><li>Wait for messages on <code>esp32/di1</code>. With no input signal connected, the reported value will typically be <code>0</code>.</li><li>Optional: open MQTT Explorer. Use protocol <code>mqtt://</code>, Host = the PC's LAN IPv4 (or <code>localhost</code> on the same PC), Port <code>1883</code>, encryption off and blank credentials. Connect and inspect the <code>esp32</code> topic tree.</li></ol>
+              <div class="mqtt-topic-map">
+                <div><strong>Waveshare → broker</strong><span><code>esp32/di1</code> … <code>esp32/di8</code></span><small>Digital input states</small></div>
+                <div><strong>Waveshare ↔ broker</strong><span><code>esp32/do1</code> … <code>esp32/do8</code></span><small>Output commands and reported output state</small></div>
               </div>
-              <p class="sta-privacy-note">Settings are sent over USB and stored on the board, not included in flow downloads. If changing the port, also update Aedes and the shared MQTT server configuration, or download a fresh flow.</p>
-              <button class="button secondary" id="mqtt-send" disabled>Connect &amp; Send MQTT Settings</button>
             </div>
-            <div class="sta-step-block"><div class="sta-step-heading"><span>04</span><div><strong>Verify MQTT connection</strong><small>After restart, wait for Wi-Fi and Aedes connection, then read the board status over USB (115200 baud).</small></div></div><button class="button secondary" id="mqtt-check">Connect &amp; Check MQTT Status</button><div class="sta-connection-result" role="status" aria-live="polite" id="mqtt-result">No status read yet.</div><p class="sta-step-help">If MQTT code -2 appears, check PC IP, port, broker, network and firewall. If authentication fails, check credentials.</p></div>
-            <div class="sta-step-block"><div class="sta-step-heading"><span>05</span><div><strong>Test CH1 ON and OFF</strong><small>In the imported flow, inspect the MQTT Out and Inject nodes. Or create them yourself using the reference settings.</small></div></div>
-              <ol class="clean-steps"><li>MQTT Out: server <code>localhost:1883</code>, topic <code>waveshare/control</code>, QoS 0, retain false.</li><li>CH1 ON Inject: JSON payload <code>{"data":{"CH1":1}}</code>.</li><li>CH1 OFF Inject: JSON payload <code>{"data":{"CH1":0}}</code>.</li><li>Wire both Inject nodes to MQTT Out, deploy, then click each Inject button. CH2 uses the same format with CH2. Use MQTT In on <code>waveshare/status</code> and the Debug sidebar to observe reports.</li></ol>
-              <div class="mqtt-actions"><a class="button secondary" href="http://localhost:1880" target="_blank" rel="noopener noreferrer">Open Node-RED ↗</a><a class="button secondary" id="mqtt-board-dashboard" aria-disabled="true" target="_blank" rel="noopener noreferrer">Open Waveshare Status Dashboard ↗</a></div>
-              <p class="sta-step-help">Read USB status in Step 4 to enable the board dashboard link. This read-only dashboard shows the firmware-reported CH1–CH8 and DI1–DI8 states, not measured load feedback. Verify polarity and all outputs with loads disconnected first; use only approved low-voltage indicators. Never retain control messages. The original RTC/serial dashboard features are not part of this reconstruction.</p>
+            <div class="sta-step-block">
+              <div class="sta-step-heading"><span>04</span><div><strong>Control digital output DO1</strong><small>Start with DO1 and keep all external loads disconnected.</small></div></div>
+              <ol class="clean-steps"><li>In the imported Node-RED flow, find <strong>DO1 ON</strong> and <strong>DO1 OFF</strong>.</li><li>Click DO1 ON. The flow publishes plain text <code>1</code> to <code>esp32/do1</code>. Check the actual Custom Dashboard homepage and confirm DO1 changes to ON.</li><li>Click DO1 OFF. It publishes plain text <code>0</code> to <code>esp32/do1</code>. Confirm the dashboard returns to OFF.</li><li>Only after DO1 works, repeat for DO2–DO8.</li></ol>
+              <p class="sta-step-help">Node-RED also subscribes to the DO topics, so its Debug sidebar may show the command it published. A Debug message alone does not prove the board responded; verify the state on the Waveshare dashboard. This software test does not prove the physical output can drive a load.</p>
+            </div>
+            <div class="sta-step-block">
+              <div class="sta-step-heading"><span>05</span><div><strong>Troubleshoot and finish</strong><small>Use these checks before changing firmware or wiring.</small></div></div>
+              <ol class="clean-steps"><li><strong>Disconnected:</strong> confirm Aedes is deployed, port <code>1883</code> is free, the board uses the PC's correct LAN IPv4, both devices are on the same network, and Windows Firewall allows the broker on the private network.</li><li><strong>Connected but no DI messages:</strong> check DI1 Pub ms, save the settings, confirm the MQTT In node is connected and clear any Debug sidebar filters.</li><li><strong>DO remains OFF:</strong> check the exact topic and plain-text payload, restart the board after topic changes, and check whether an enabled output logic rule overrides the command. Use MQTT Explorer to isolate Node-RED if needed.</li><li><strong>Finish:</strong> send OFF to each output, restore DI1 Pub ms to <code>0</code> if you no longer need the heartbeat, save the settings and stop Node-RED when finished.</li></ol>
+              <p class="sta-step-help">Do not use this MQTT exercise as a safety-rated control system or to operate machinery. Test output polarity and physical switching separately with approved low-voltage test loads.</p>
             </div>
           </div>
-          </details>
         </div>
 
+      </div>
+
+      <div class="shell guide-resource-panel card">
+        <div class="guide-resource-heading">
+          <div><p class="eyebrow">Reference library</p><h2>Downloads &amp; Resources</h2><p>Official manufacturer documentation and source files for further reference. Complete the relevant Connectivity steps above before using these optional resources.</p></div>
+        </div>
+        <div class="guide-resource-links">
+          <a href="https://docs.waveshare.com/ESP32-S3-POE-ETH-8DI-8DO/Arduino" target="_blank" rel="noopener noreferrer"><strong>Arduino Demo Guide</strong><span>Board setup, example projects and configuration notes ↗</span></a>
+          <a href="https://files.waveshare.com/wiki/ESP32-S3-POE-ETH-8DI-8DO/ESP32-S3-POE-ETH-8DI-8DO-Demo.zip" target="_blank" rel="noopener noreferrer"><strong>Official Demo ZIP</strong><span>Original source code, libraries and factory-test firmware ↗</span></a>
+          <a href="https://docs.waveshare.com/ESP32-S3-POE-ETH-8DI-8DO/Firmware-Flashing" target="_blank" rel="noopener noreferrer"><strong>Firmware Flashing Notes</strong><span>Manufacturer's reference for download mode and flashing ↗</span></a>
+        </div>
       </div>
     </section>
 
@@ -288,6 +333,6 @@
 
   <footer class="site-footer shell"><span>Waveshare ESP32-S3-POE-ETH-8DI-8DO</span><span>Educational digital twin · Built for learning</span></footer>
   <script type="module" src="board3d.js"></script>
-  <script type="module" src="app.js?v=5"></script>
+  <script type="module" src="app.js?v=6"></script>
 </body>
 </html>

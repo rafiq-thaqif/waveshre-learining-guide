@@ -97,3 +97,47 @@
 @media(max-width:760px){.guide-resource-links{grid-template-columns:1fr}.sta-credential-grid{grid-template-columns:1fr}.installer-title-row{flex-direction:column}.guide-resource-panel,.guide-installer-card,.sta-setup-card{padding:18px}}
 
 .sta-dashboard-link[hidden]{display:none}
+
+
+/* MQTT / Node-RED learning guide additions */
+.mqtt-architecture-card{margin-bottom:16px;overflow:hidden}
+.mqtt-architecture-card h3{font-size:20px;margin-bottom:7px}
+.mqtt-architecture-card>p:not(.eyebrow){font-size:11px;line-height:1.65;color:var(--muted);max-width:850px}
+.mqtt-architecture-svg{display:block;width:100%;height:auto;margin:12px 0 4px}
+.mqtt-legend{display:flex;gap:16px;flex-wrap:wrap;padding:8px 2px 0;color:#738094;font-size:10px}
+.mqtt-legend span{display:flex;align-items:center;gap:6px}
+.mqtt-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.mqtt-blue{background:#8aaed5}.mqtt-purple{background:#b39bd7}.mqtt-green{background:#8bc7a1}
+.mqtt-software-panel{padding:22px;margin-bottom:16px}
+.mqtt-software-panel .installer-title-row{margin-bottom:17px}
+.mqtt-software-panel h3{font-size:21px;margin:0 0 6px}
+.mqtt-software-panel .installer-title-row p:not(.eyebrow){font-size:11px;line-height:1.6;color:var(--muted);margin:0;max-width:760px}
+.mqtt-software-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mqtt-software-card{border:1px solid var(--line);border-radius:13px;padding:16px;background:#fbfcfd;min-width:0}
+.mqtt-software-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.mqtt-software-number{font-size:10px;font-weight:900;letter-spacing:.08em;color:#718096;background:#eef2f6;border-radius:7px;padding:5px 8px}
+.mqtt-required,.mqtt-optional{font-size:9px;font-weight:800;border-radius:999px;padding:5px 8px;background:#eaf4ed;color:#34744e}
+.mqtt-optional{background:#f0f2f5;color:#6c7786}
+.mqtt-software-card h4{font:700 16px Manrope,sans-serif;margin:0 0 7px;color:#243247}
+.mqtt-software-card p{font-size:10px;line-height:1.65;color:var(--muted);margin:7px 0 10px}
+.mqtt-software-card .button{margin:4px 0 8px;padding:9px 12px;font-size:10px}
+.mqtt-software-card .clean-steps{font-size:10px;line-height:1.65;margin:8px 0}
+.mqtt-software-card .clean-steps li{padding:2px 0}
+.mqtt-code{background:#152232;color:#d9e7f5;border-radius:8px;padding:10px 12px;overflow:auto;margin:7px 0 10px;font:10px/1.65 ui-monospace,Consolas,monospace}
+.mqtt-code code{color:inherit;background:none;padding:0;font:inherit}
+.mqtt-command-label{font-weight:800;color:#566579!important;margin:9px 0 3px!important}
+.mqtt-small-note{background:#f1f5f8;border-radius:8px;padding:9px 10px}
+.mqtt-safety-note{margin-top:14px}
+.mqtt-step-first{border-top:0;padding-top:4px;margin-top:0}
+.mqtt-address-visual{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin:12px 0;padding:13px;border:1px solid var(--line);border-radius:12px;background:#f8fafc}
+.mqtt-address-visual>div:not(.mqtt-address-arrow){display:flex;flex-direction:column;gap:4px;min-width:0}
+.mqtt-address-visual span{font-size:9px;color:#7b8796;font-weight:700}
+.mqtt-address-visual strong{font:700 14px Manrope,sans-serif;color:#26364a;overflow-wrap:anywhere}
+.mqtt-address-visual small{font-size:9px;color:#8b97a6}
+.mqtt-address-arrow{font-size:20px;color:#8492a3}
+.mqtt-topic-map{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.mqtt-topic-map>div{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:12px;background:#fbfcfd}
+.mqtt-topic-map strong{font-size:10px;color:#3c4b5e}
+.mqtt-topic-map span{font-size:10px;color:#2b5b87;overflow-wrap:anywhere}
+.mqtt-topic-map small{font-size:9px;color:#8793a2}
+@media(max-width:760px){.mqtt-software-grid,.mqtt-topic-map{grid-template-columns:1fr}.mqtt-address-visual{grid-template-columns:1fr;text-align:center}.mqtt-address-arrow{transform:rotate(90deg)}.mqtt-architecture-card{overflow-x:auto}.mqtt-architecture-svg{min-width:660px}}
