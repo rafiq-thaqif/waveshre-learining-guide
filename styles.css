@@ -207,3 +207,47 @@ body{color:#111827;font-size:16px}
 .mqtt-ip-reminder{margin:12px 0 10px;padding:13px 15px;border:1px solid #d9b76b;border-left:4px solid #b7791f;border-radius:10px;background:#fffaf0;color:#3b2f1c;font-size:14px;line-height:1.7}
 .mqtt-ip-reminder strong{color:#1f2937}
 .mqtt-ip-reminder code{background:#f1e7d2;color:#17202d;border-radius:4px;padding:2px 5px}
+
+
+/* Readability correction v6: stronger contrast and genuinely larger Connectivity/MQTT instructions. */
+#view-guide .guide-tab{font-size:15px;color:#1f2937}
+#view-guide .guide-intro-row p:not(.eyebrow){font-size:16px;color:#111827;line-height:1.8}
+#view-guide .network-card p:not(.eyebrow),
+#view-guide .compare-card p{font-size:15px;color:#1f2937;line-height:1.8}
+#view-guide .clean-steps{font-size:16px !important;color:#111827 !important;line-height:1.9}
+#view-guide .clean-steps li{padding:5px 0}
+#view-guide .clean-steps strong{color:#030712}
+#view-guide .clean-steps code{font-size:14px;color:#111827;background:#edf1f5;padding:3px 6px}
+#view-guide .info-callout{font-size:14px;color:#1f2937;line-height:1.8}
+#view-guide .sta-step-heading strong{font-size:17px;color:#111827}
+#view-guide .sta-step-heading small{font-size:15px;color:#1f2937;line-height:1.75}
+#view-guide .sta-step-help{font-size:14.5px;color:#1f2937;line-height:1.8}
+#view-guide .mqtt-ip-reminder{font-size:16px;color:#1f2937;line-height:1.8}
+#view-guide .mqtt-ip-reminder strong{color:#030712}
+#view-guide .mqtt-ip-reminder code{font-size:14px;color:#111827}
+#view-guide .mqtt-architecture-card h3{font-size:23px;color:#111827}
+#view-guide .mqtt-architecture-card>p:not(.eyebrow){font-size:15px;color:#1f2937;line-height:1.8}
+#view-guide .mqtt-architecture-svg{width:62%;max-width:560px;min-width:0;height:auto;margin:14px auto 4px}
+#view-guide .mqtt-legend{font-size:13px;color:#1f2937}
+#view-guide .mqtt-software-panel .installer-title-row p:not(.eyebrow){font-size:15px;color:#1f2937;line-height:1.8}
+#view-guide .mqtt-software-card h4{font-size:19px;color:#111827}
+#view-guide .mqtt-software-card p,
+#view-guide .mqtt-software-card .clean-steps{font-size:15px !important;color:#1f2937 !important;line-height:1.8}
+#view-guide .mqtt-software-card .button{font-size:13px}
+#view-guide .mqtt-address-visual span,
+#view-guide .mqtt-address-visual small{font-size:14px;color:#1f2937}
+#view-guide .mqtt-address-visual strong{font-size:18px;color:#111827}
+#view-guide .mqtt-topic-map strong{font-size:15px;color:#111827}
+#view-guide .mqtt-topic-map span{font-size:14px;color:#1f2937}
+#view-guide .mqtt-topic-map small{font-size:13px;color:#374151}
+#view-guide .mqtt-safety-note{font-size:14px;color:#1f2937;line-height:1.8}
+#view-guide .guide-resource-heading p:not(.eyebrow){font-size:15px;color:#1f2937;line-height:1.8}
+#view-guide .guide-resource-links strong{font-size:16px;color:#111827}
+#view-guide .guide-resource-links span{font-size:14px;color:#1f2937;line-height:1.75}
+@media(max-width:760px){
+  #view-guide .guide-tab{font-size:14px}
+  #view-guide .mqtt-architecture-svg{width:94%;max-width:94%;min-width:0}
+  #view-guide .clean-steps{font-size:15px !important;line-height:1.8}
+  #view-guide .sta-step-heading small{font-size:14.5px}
+  #view-guide .sta-step-help{font-size:14px}
+}
