@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=5" />
   <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
   <script type="importmap">
     {
@@ -23,7 +23,7 @@
 <body>
   <header class="topbar">
     <a class="brand" href="#home" data-nav="home">
-      <span class="brand-symbol">W</span>
+      <img class="brand-logo" src="assets/shrdc-logo.png" alt="SHRDC logo">
       <span class="brand-copy"><strong>Waveshare Learning Guide</strong><small>ESP32-S3-POE-ETH-8DI-8DO</small></span>
     </a>
     <button class="menu-toggle" id="menu-toggle" aria-label="Open navigation" aria-expanded="false">☰</button>
@@ -197,37 +197,37 @@
           <div class="card network-card mqtt-architecture-card">
             <p class="eyebrow">System overview</p>
             <h3>How the connection works</h3>
-            <p>The PC runs Node-RED and the Aedes broker. The Waveshare connects to Aedes using the PC's LAN IP address. Node-RED's MQTT nodes connect to the broker locally.</p>
+            <p>The PC runs Node-RED and the Aedes broker. Open the Node-RED editor at localhost:1880, but configure Node-RED's MQTT In/Out nodes to connect to the broker using the PC's LAN IPv4 address on port 1883. The Waveshare and MQTT Explorer use that same PC LAN address.</p>
             <svg class="mqtt-architecture-svg" viewBox="0 0 900 300" role="img" aria-label="Architecture showing Node-RED and MQTT Explorer on the computer connected to an Aedes MQTT broker, which exchanges messages with the Waveshare Custom Dashboard over the local network">
               <defs>
                 <marker id="mqttArrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="none" stroke="#718096" stroke-width="1.2"/></marker>
               </defs>
               <rect x="12" y="12" width="560" height="276" rx="16" fill="#f7f9fc" stroke="#d9e2ec" stroke-width="2"/>
-              <text x="34" y="40" font-size="16" font-weight="700" fill="#27364a">Your computer</text>
+              <text x="34" y="40" font-size="16" font-weight="700" fill="#111827">Your computer</text>
               <rect x="35" y="60" width="235" height="78" rx="11" fill="#eaf1fb" stroke="#b9cce4" stroke-width="2"/>
-              <text x="152" y="91" text-anchor="middle" font-size="17" font-weight="700" fill="#27466c">Node-RED</text>
-              <text x="152" y="116" text-anchor="middle" font-size="13" fill="#53677f">Editor: localhost:1880</text>
+              <text x="152" y="91" text-anchor="middle" font-size="17" font-weight="700" fill="#1f2937">Node-RED</text>
+              <text x="152" y="116" text-anchor="middle" font-size="13" fill="#374151">Editor: localhost:1880</text>
               <rect x="314" y="60" width="230" height="78" rx="11" fill="#f2edfb" stroke="#d6c9ed" stroke-width="2"/>
-              <text x="429" y="91" text-anchor="middle" font-size="17" font-weight="700" fill="#5c4385">Aedes broker</text>
-              <text x="429" y="116" text-anchor="middle" font-size="13" fill="#75648e">MQTT TCP: port 1883</text>
+              <text x="429" y="91" text-anchor="middle" font-size="17" font-weight="700" fill="#35294f">Aedes broker</text>
+              <text x="429" y="116" text-anchor="middle" font-size="13" fill="#4b435b">MQTT TCP: port 1883</text>
               <path d="M270 99 H309" stroke="#718096" stroke-width="2.5" marker-end="url(#mqttArrow)"/>
-              <text x="290" y="86" text-anchor="middle" font-size="10" fill="#718096">MQTT</text>
+              <text x="290" y="86" text-anchor="middle" font-size="10" fill="#374151">MQTT</text>
               <rect x="35" y="174" width="235" height="76" rx="11" fill="#edf7f0" stroke="#c9e5d2" stroke-width="2"/>
-              <text x="152" y="204" text-anchor="middle" font-size="16" font-weight="700" fill="#286347">MQTT Explorer</text>
-              <text x="152" y="228" text-anchor="middle" font-size="12" fill="#5f7d6d">Optional test client</text>
+              <text x="152" y="204" text-anchor="middle" font-size="16" font-weight="700" fill="#164e33">MQTT Explorer</text>
+              <text x="152" y="228" text-anchor="middle" font-size="12" fill="#365a45">Optional test client</text>
               <path d="M270 211 H290 V150 H429 V143" stroke="#718096" stroke-width="2" fill="none" marker-end="url(#mqttArrow)"/>
               <rect x="612" y="60" width="270" height="190" rx="16" fill="#f3f8f5" stroke="#b9d9c4" stroke-width="2"/>
-              <text x="747" y="91" text-anchor="middle" font-size="17" font-weight="700" fill="#245d3f">Waveshare ESP32-S3</text>
-              <text x="747" y="116" text-anchor="middle" font-size="14" fill="#4f7160">Custom Dashboard firmware</text>
+              <text x="747" y="91" text-anchor="middle" font-size="17" font-weight="700" fill="#164e33">Waveshare ESP32-S3</text>
+              <text x="747" y="116" text-anchor="middle" font-size="14" fill="#365a45">Custom Dashboard firmware</text>
               <rect x="642" y="139" width="210" height="39" rx="7" fill="#fff" stroke="#d4e4d9"/>
-              <text x="747" y="163" text-anchor="middle" font-size="13" fill="#365b47">Publishes DI / DO states</text>
+              <text x="747" y="163" text-anchor="middle" font-size="13" fill="#2f4b3b">Publishes DI / DO states</text>
               <rect x="642" y="190" width="210" height="39" rx="7" fill="#fff" stroke="#d4e4d9"/>
-              <text x="747" y="214" text-anchor="middle" font-size="13" fill="#365b47">Receives DO commands</text>
+              <text x="747" y="214" text-anchor="middle" font-size="13" fill="#2f4b3b">Receives DO commands</text>
               <path d="M544 99 H606" stroke="#718096" stroke-width="2.5" marker-end="url(#mqttArrow)"/>
               <path d="M606 221 H582 V150 H544" stroke="#718096" stroke-width="2.5" fill="none" marker-end="url(#mqttArrow)"/>
-              <text x="575" y="82" text-anchor="middle" font-size="10" fill="#718096">LAN</text>
-              <text x="575" y="242" text-anchor="middle" font-size="10" fill="#718096">LAN</text>
-              <text x="450" y="276" text-anchor="middle" font-size="11" fill="#6b7788">Node-RED uses localhost · The board uses the PC's LAN IPv4 address</text>
+              <text x="575" y="82" text-anchor="middle" font-size="10" fill="#374151">LAN</text>
+              <text x="575" y="242" text-anchor="middle" font-size="10" fill="#374151">LAN</text>
+              <text x="450" y="276" text-anchor="middle" font-size="11" fill="#374151">MQTT clients use the PC LAN IPv4:1883 · Node-RED editor stays at localhost:1880</text>
             </svg>
             <div class="mqtt-legend"><span><i class="mqtt-dot mqtt-blue"></i> Node-RED editor</span><span><i class="mqtt-dot mqtt-purple"></i> MQTT broker</span><span><i class="mqtt-dot mqtt-green"></i> Board / optional test client</span></div>
           </div>
@@ -281,22 +281,23 @@ npm --version</code></pre>
             <div class="sta-step-block mqtt-step-first">
               <div class="sta-step-heading"><span>01</span><div><strong>Import the Custom Dashboard flow and start Aedes</strong><small>The JSON includes the Aedes broker node, eight output controls and eight input/output state monitors. It does not install firmware.</small></div></div>
               <div class="mqtt-actions"><a class="button primary" href="./node-red/custom-dashboard-mqtt-flow-with-aedes.json" download="custom-dashboard-mqtt-flow-with-aedes.json">Download Custom Dashboard MQTT Flow (.json)</a><a class="button secondary" href="http://localhost:1880" target="_blank" rel="noopener noreferrer">Open Node-RED ↗</a></div>
-              <ol class="clean-steps"><li>Make sure the Aedes palette package is installed (Software Setup, item 03).</li><li>In Node-RED, choose Menu → Import → select the downloaded JSON file → Import.</li><li>Confirm the Aedes broker node is configured for TCP port <code>1883</code> with memory persistence and no TLS. Keep authentication disabled for this firmware's current MQTT client.</li><li>Click Deploy. The Aedes broker and MQTT nodes should start. The MQTT nodes should show <strong>connected</strong>.</li></ol>
+              <div class="mqtt-ip-reminder"><strong>Important: the JSON does not detect or insert your computer's IP address automatically.</strong> It imports the nodes with <code>192.168.1.100</code> as an example placeholder. You must replace that value with your own PC's LAN IPv4 address before deploying.</div>
+              <ol class="clean-steps"><li>Make sure the Aedes palette package is installed (Software Setup, item 03).</li><li>In Windows, open Command Prompt or PowerShell and run <code>ipconfig</code>. Under the adapter you are actually using (Wi-Fi or Ethernet), find <strong>IPv4 Address</strong>. Use that address, not the <strong>Default Gateway</strong>. Example: <code>192.168.1.42</code>.</li><li>In Node-RED, choose Menu → Import → select the downloaded JSON file → Import.</li><li>Before deploying, double-click an MQTT Out node (for example, <strong>Command DO1</strong>) and click the pencil icon beside its Server setting. In the broker configuration, replace <code>192.168.1.100</code> with your PC's actual IPv4 address. Keep port <code>1883</code>, then click Update and Done. All MQTT In/Out nodes share this broker configuration, so change it once.</li><li>Confirm the Aedes broker node is configured for TCP port <code>1883</code>, memory persistence and no TLS. Keep authentication disabled for this firmware's current MQTT client.</li><li>Click Deploy. The Aedes broker and MQTT nodes should start. The MQTT In/Out nodes should show <strong>connected</strong>.</li></ol>
               <p class="sta-step-help">Only one broker can listen on port 1883 at a time. Stop Mosquitto or any other Aedes instance before deploying this broker. Do not import a second broker flow on the same port.</p>
             </div>
             <div class="sta-step-block">
-              <div class="sta-step-heading"><span>02</span><div><strong>Configure MQTT in the Custom Dashboard</strong><small>Use the computer's LAN address for the board; do not enter localhost on the Waveshare.</small></div></div>
+              <div class="sta-step-heading"><span>02</span><div><strong>Configure MQTT in the Custom Dashboard</strong><small>Use the PC's LAN IPv4 address for every MQTT client, including Node-RED. The JSON contains only an example IP; it never detects your PC address. localhost is only for opening the Node-RED editor in your browser.</small></div></div>
               <div class="mqtt-address-visual">
-                <div><span>Node-RED MQTT nodes</span><strong>localhost:1883</strong><small>Broker is on the same computer</small></div>
+                <div><span>Node-RED MQTT nodes</span><strong>PC LAN IPv4:1883</strong><small>Editor remains at localhost:1880</small></div>
                 <div class="mqtt-address-arrow">↔</div>
-                <div><span>Waveshare MQTT settings</span><strong>PC LAN IPv4:1883</strong><small>Example: 192.168.1.100:1883</small></div>
+                <div><span>Waveshare + MQTT Explorer</span><strong>PC LAN IPv4:1883</strong><small>Use the same address for all MQTT clients</small></div>
               </div>
               <ol class="clean-steps"><li>On Windows, open Command Prompt or PowerShell and run <code>ipconfig</code>. Find the IPv4 address under the active Wi-Fi or Ethernet adapter.</li><li>Open the Waveshare's Custom Dashboard, sign in and go to <strong>IoT Configuration → MQTT Broker</strong>.</li><li>Select <strong>Local Broker</strong> and protocol <strong>TCP</strong>. Enter the PC's IPv4 address as Broker IP and <code>1883</code> as the port.</li><li>Under DI / DO MQTT Topics, use <code>esp32/di1</code> through <code>esp32/di8</code> and <code>esp32/do1</code> through <code>esp32/do8</code>, matching the supplied flow.</li><li>Set DI1 <strong>Pub ms</strong> to <code>1000</code> for the initial test. Leave the other publish intervals at <code>0</code>. Save the configuration. If you changed topics, press RESET on the board so it reconnects and subscribes to the saved topics.</li></ol>
               <p class="sta-step-help">Pub ms = 0 publishes when the state changes; 1000 publishes once per second. Use the DI heartbeat for the first communication test, not periodic output commands.</p>
             </div>
             <div class="sta-step-block">
               <div class="sta-step-heading"><span>03</span><div><strong>Verify messages from the Waveshare</strong><small>No external sensors, lamps or other field devices are required for this network test.</small></div></div>
-              <ol class="clean-steps"><li>In Node-RED, open the Debug sidebar and make sure the <strong>Custom Dashboard channel states</strong> Debug node is enabled.</li><li>Wait for messages on <code>esp32/di1</code>. With no input signal connected, the reported value will typically be <code>0</code>.</li><li>Optional: open MQTT Explorer. Use protocol <code>mqtt://</code>, Host = the PC's LAN IPv4 (or <code>localhost</code> on the same PC), Port <code>1883</code>, encryption off and blank credentials. Connect and inspect the <code>esp32</code> topic tree.</li></ol>
+              <ol class="clean-steps"><li>In Node-RED, open the Debug sidebar and make sure the <strong>Custom Dashboard channel states</strong> Debug node is enabled.</li><li>Wait for messages on <code>esp32/di1</code>. With no input signal connected, the reported value will typically be <code>0</code>.</li><li>Optional: open MQTT Explorer. Use protocol <code>mqtt://</code>, Host = the PC's LAN IPv4, Port <code>1883</code>, encryption off and blank credentials. Use the same LAN address as the Node-RED MQTT nodes and the Waveshare; do not use localhost for this tested setup. Connect and inspect the <code>esp32</code> topic tree.</li></ol>
               <div class="mqtt-topic-map">
                 <div><strong>Waveshare → broker</strong><span><code>esp32/di1</code> … <code>esp32/di8</code></span><small>Digital input states</small></div>
                 <div><strong>Waveshare ↔ broker</strong><span><code>esp32/do1</code> … <code>esp32/do8</code></span><small>Output commands and reported output state</small></div>
@@ -333,6 +334,6 @@ npm --version</code></pre>
 
   <footer class="site-footer shell"><span>Waveshare ESP32-S3-POE-ETH-8DI-8DO</span><span>Educational digital twin · Built for learning</span></footer>
   <script type="module" src="board3d.js"></script>
-  <script type="module" src="app.js?v=6"></script>
+  <script type="module" src="app.js?v=7"></script>
 </body>
 </html>
