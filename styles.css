@@ -252,39 +252,39 @@ body{color:#111827;font-size:16px}
   #view-guide .sta-step-help{font-size:14px}
 }
 
-/* MQTT layout fix: keep the action buttons and the IP reminder in separate rows. */
-#view-guide .mqtt-step-first > .mqtt-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  margin: 18px 0 16px;
-  position: relative;
-}
 
-#view-guide .mqtt-step-first > .mqtt-actions .button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0;
+/* v7 hard fix: add guaranteed separation between MQTT action buttons and the IP reminder.
+   Padding on the actions row avoids margin-collapsing/overlap across browsers. */
+.mqtt-step-first > .mqtt-actions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 12px !important;
+  margin: 16px 0 0 !important;
+  padding: 0 0 24px !important;
+  position: static !important;
+  clear: both !important;
 }
-
-#view-guide .mqtt-step-first > .mqtt-ip-reminder {
-  display: block;
-  clear: both;
-  position: relative;
-  margin: 0 0 18px;
+.mqtt-step-first > .mqtt-actions .button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 0 !important;
 }
-
+.mqtt-step-first > .mqtt-actions + .mqtt-ip-reminder {
+  display: block !important;
+  position: static !important;
+  clear: both !important;
+  margin: 0 0 18px !important;
+}
 @media (max-width: 600px) {
-  #view-guide .mqtt-step-first > .mqtt-actions {
-    align-items: stretch;
-    flex-direction: column;
-    gap: 10px;
-    margin: 16px 0 14px;
+  .mqtt-step-first > .mqtt-actions {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+    padding-bottom: 18px !important;
   }
-
-  #view-guide .mqtt-step-first > .mqtt-actions .button {
-    width: 100%;
+  .mqtt-step-first > .mqtt-actions .button {
+    width: 100% !important;
   }
 }
