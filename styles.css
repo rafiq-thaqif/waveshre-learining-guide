@@ -251,3 +251,40 @@ body{color:#111827;font-size:16px}
   #view-guide .sta-step-heading small{font-size:14.5px}
   #view-guide .sta-step-help{font-size:14px}
 }
+
+/* MQTT layout fix: keep the action buttons and the IP reminder in separate rows. */
+#view-guide .mqtt-step-first > .mqtt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0 16px;
+  position: relative;
+}
+
+#view-guide .mqtt-step-first > .mqtt-actions .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+}
+
+#view-guide .mqtt-step-first > .mqtt-ip-reminder {
+  display: block;
+  clear: both;
+  position: relative;
+  margin: 0 0 18px;
+}
+
+@media (max-width: 600px) {
+  #view-guide .mqtt-step-first > .mqtt-actions {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 10px;
+    margin: 16px 0 14px;
+  }
+
+  #view-guide .mqtt-step-first > .mqtt-actions .button {
+    width: 100%;
+  }
+}
