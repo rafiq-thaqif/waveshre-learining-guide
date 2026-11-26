@@ -37,7 +37,7 @@
     "type": "comment",
     "z": "cdmqtttab01",
     "name": "Aedes broker starts when you Deploy",
-    "info": "This flow includes its own Aedes broker listening on TCP port 1883. Install node-red-contrib-aedes first if Node-RED reports a missing node. Do not run another broker (Aedes or Mosquitto) on port 1883 at the same time. The Waveshare connects to the computer LAN IPv4 address; Node-RED MQTT nodes connect to localhost:1883. The current dashboard firmware connects without MQTT username/password, so use only a trusted private LAN and do not port-forward the broker.",
+    "info": "This flow includes its own Aedes broker listening on TCP port 1883. Install node-red-contrib-aedes first if Node-RED reports a missing node. Do not run another broker (Aedes or Mosquitto) on port 1883 at the same time. After importing, edit the shared MQTT server configuration used by the MQTT In/Out nodes: the broker address 192.168.1.100 is only an example placeholder; it does not detect your PC IP. Run ipconfig, find IPv4 Address under the active Wi-Fi/Ethernet adapter (not Default Gateway), then replace the placeholder in the shared MQTT server configuration using the pencil icon beside Server in any MQTT In/Out node. Keep port 1883. The Node-RED editor is opened at localhost:1880, but MQTT clients use the PC LAN IPv4:1883. The Waveshare and MQTT Explorer use that same LAN address. The current dashboard firmware connects without MQTT username/password, so use only a trusted private LAN and do not port-forward the broker.",
     "x": 245,
     "y": 125,
     "wires": []
@@ -45,8 +45,8 @@
   {
     "id": "cdbroker01",
     "type": "mqtt-broker",
-    "name": "Local Aedes broker",
-    "broker": "127.0.0.1",
+    "name": "PC LAN IPv4 - replace example IP",
+    "broker": "192.168.1.100",
     "port": "1883",
     "clientid": "node-red-custom-dashboard",
     "autoConnect": true,
@@ -69,7 +69,7 @@
     "type": "comment",
     "z": "cdmqtttab01",
     "name": "1. Broker setup",
-    "info": "This flow includes Aedes on port 1883. Use only one broker on this port. The installed Custom Dashboard connects without MQTT credentials; use an isolated private lab with no external loads.",
+    "info": "Aedes runs on this PC on TCP port 1883. Set the shared MQTT server configuration for all MQTT In/Out nodes to the PC LAN IPv4 address (example: 192.168.1.100), not localhost. The Node-RED editor itself remains at http://localhost:1880. The Waveshare, MQTT Explorer and Node-RED MQTT nodes must all target the same PC LAN IPv4 address and port 1883. Use only one broker on this port. The installed Custom Dashboard connects without MQTT credentials; use a trusted private LAN. IMPORTANT: 192.168.1.100 is an example only. The flow cannot detect the importing user's PC IP. Replace it with the PC LAN IPv4 from ipconfig before Deploy.",
     "x": 180,
     "y": 150,
     "wires": []
