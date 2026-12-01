@@ -26,26 +26,6 @@ jobs:
           arduino-cli core update-index --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
           arduino-cli core install esp32:esp32@3.0.2 --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
           arduino-cli lib install "ArduinoJson@6.21.5" "PubSubClient@2.8" "WebSockets@2.6.1" "ModbusMaster@2.0.1" "UniversalTelegramBot@1.3.0"
-      - name: Install and configure Settimino 2.1.0
-        shell: bash
-        run: |
-          set -euo pipefail
-          LIB="$RUNNER_TEMP/dashboard-sketchbook/libraries/Settimino"
-          mkdir -p "$(dirname "$LIB")"
-          git clone --depth 1 --branch main https://github.com/davenardella/Settimino.git "$LIB"
-          grep -Eq '^version=2\.1\.0[[:space:]]*$' "$LIB/library.properties"
-          git -C "$LIB" rev-parse HEAD > "$RUNNER_TEMP/settimino-revision.txt"
-          python3 - "$LIB/Platform.h" <<'PYPLATFORM'
-          import pathlib, re, sys
-          p = pathlib.Path(sys.argv[1])
-          s = p.read_text()
-          platforms = 'ARDUINO_LAN|ESP8266_FAMILY|ESP32_WIFI|M5STACK_WIFI|M5STACK_LAN|PORTENTA|GIGA_R1_LAN|ESP32_S3_ETH'
-          pattern = r'(?m)^[ \t]*(?://[ \t]*)?#[ \t]*define[ \t]+(' + platforms + r')\b[^\n]*$'
-          s, count = re.subn(pattern, lambda m: ('#define ' if m[1]=='ESP32_S3_ETH' else '//#define ') + m[1], s)
-          assert count == 8, f'Unexpected platform selection layout: {count}'
-          assert re.findall(r'(?m)^#define ('+platforms+r')$', s)==['ESP32_S3_ETH']
-          p.write_text(s)
-          PYPLATFORM
       - name: Embed dashboard assets and compile
         shell: bash
         run: |
@@ -57,16 +37,16 @@ jobs:
           IMAGE="$(find build/dashboard -type f -name 'ESP32_GUI.ino.merged.bin' -print -quit)"
           test -n "$IMAGE" && test -s "$IMAGE"
           test "$(stat -c%s "$IMAGE")" -eq 16777216
-          cp "$IMAGE" firmware/dashboard/dashboard-v2.1-merged.bin
+          cp "$IMAGE" firmware/dashboard/dashboard-v3-merged.bin
           python3 - <<'PYBUILD'
-          import hashlib,json,pathlib,os
-          p=pathlib.Path('firmware/dashboard/dashboard-v2.1-merged.bin')
-          pathlib.Path('firmware/dashboard/build-status.json').write_text(json.dumps({'ready':True,'version':'2.1.0','sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'settimino_commit':(pathlib.Path(os.environ['RUNNER_TEMP'])/'settimino-revision.txt').read_text().strip(),'message':'Company dashboard v2.1 firmware and assets built successfully.'},indent=2)+'\n')
+          import hashlib,json,pathlib
+          p=pathlib.Path('firmware/dashboard/dashboard-v3-merged.bin')
+          pathlib.Path('firmware/dashboard/build-status.json').write_text(json.dumps({'ready':True,'version':'3.0.0','sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'message':'Toolkit dashboard v3 firmware and assets built successfully.'},indent=2)+'\n')
           PYBUILD
       - uses: actions/upload-artifact@v4
         with:
-          name: company-dashboard-v2.1-firmware
-          path: firmware/dashboard/dashboard-v2.1-merged.bin
+          name: toolkit-dashboard-v3-firmware
+          path: firmware/dashboard/dashboard-v3-merged.bin
           if-no-files-found: error
           retention-days: 7
       - name: Publish build (preserve concurrent unrelated commits)
@@ -76,12 +56,12 @@ jobs:
           SOURCE="$(git rev-parse HEAD)"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add firmware/dashboard/dashboard-v2.1-merged.bin firmware/dashboard/build-status.json
+          git add firmware/dashboard/dashboard-v3-merged.bin firmware/dashboard/build-status.json
           if git diff --cached --quiet; then exit 0; fi
-          git commit -m "Add compiled company dashboard firmware"
+          git commit -m "Add compiled toolkit dashboard firmware"
           for attempt in 1 2 3; do
             git fetch origin "${GITHUB_REF_NAME}"
-            if ! git diff --quiet "$SOURCE" FETCH_HEAD -- firmware/dashboard/ESP32_GUI firmware/dashboard/embed_assets.py firmware/dashboard/manifest.json .github/workflows/build-dashboard.yml firmware/dashboard/dashboard-v2.1-merged.bin firmware/dashboard/build-status.json; then
+            if ! git diff --quiet "$SOURCE" FETCH_HEAD -- firmware/dashboard/ESP32_GUI firmware/dashboard/embed_assets.py firmware/dashboard/manifest.json .github/workflows/build-dashboard.yml firmware/dashboard/dashboard-v3-merged.bin firmware/dashboard/build-status.json; then
               echo '::error::Dashboard build inputs or published outputs changed. Run a new workflow from the latest commit.'; exit 1
             fi
             git rebase FETCH_HEAD
