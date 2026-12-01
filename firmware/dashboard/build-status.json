@@ -1,6 +1,7 @@
 {
-  "ready": false,
+  "ready": true,
   "version": "3.0.0",
   "ui_revision": "network-setup",
-  "message": "Updated dashboard firmware build pending. Run Build Company Dashboard firmware in GitHub Actions."
+  "sha256": "c9bcd9fff062f6f81f917d0719219f7c3345693c01a5635354bc4fbabab0fe5e",
+  "message": "Custom dashboard firmware and assets built successfully."
 }
