@@ -37,16 +37,16 @@ jobs:
           IMAGE="$(find build/dashboard -type f -name 'ESP32_GUI.ino.merged.bin' -print -quit)"
           test -n "$IMAGE" && test -s "$IMAGE"
           test "$(stat -c%s "$IMAGE")" -eq 16777216
-          cp "$IMAGE" firmware/dashboard/dashboard-v3-merged.bin
+          cp "$IMAGE" firmware/dashboard/dashboard-network-merged.bin
           python3 - <<'PYBUILD'
           import hashlib,json,pathlib
-          p=pathlib.Path('firmware/dashboard/dashboard-v3-merged.bin')
-          pathlib.Path('firmware/dashboard/build-status.json').write_text(json.dumps({'ready':True,'version':'3.0.0','sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'message':'Toolkit dashboard v3 firmware and assets built successfully.'},indent=2)+'\n')
+          p=pathlib.Path('firmware/dashboard/dashboard-network-merged.bin')
+          pathlib.Path('firmware/dashboard/build-status.json').write_text(json.dumps({'ready':True,'version':'3.0.0','ui_revision':'network-setup','sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'message':'Custom dashboard firmware and assets built successfully.'},indent=2)+'\n')
           PYBUILD
       - uses: actions/upload-artifact@v4
         with:
-          name: toolkit-dashboard-v3-firmware
-          path: firmware/dashboard/dashboard-v3-merged.bin
+          name: custom-dashboard-firmware
+          path: firmware/dashboard/dashboard-network-merged.bin
           if-no-files-found: error
           retention-days: 7
       - name: Publish build (preserve concurrent unrelated commits)
@@ -56,12 +56,12 @@ jobs:
           SOURCE="$(git rev-parse HEAD)"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add firmware/dashboard/dashboard-v3-merged.bin firmware/dashboard/build-status.json
+          git add firmware/dashboard/dashboard-network-merged.bin firmware/dashboard/build-status.json
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Add compiled toolkit dashboard firmware"
           for attempt in 1 2 3; do
             git fetch origin "${GITHUB_REF_NAME}"
-            if ! git diff --quiet "$SOURCE" FETCH_HEAD -- firmware/dashboard/ESP32_GUI firmware/dashboard/embed_assets.py firmware/dashboard/manifest.json .github/workflows/build-dashboard.yml firmware/dashboard/dashboard-v3-merged.bin firmware/dashboard/build-status.json; then
+            if ! git diff --quiet "$SOURCE" FETCH_HEAD -- firmware/dashboard/ESP32_GUI firmware/dashboard/embed_assets.py firmware/dashboard/manifest.json .github/workflows/build-dashboard.yml firmware/dashboard/dashboard-network-merged.bin firmware/dashboard/build-status.json; then
               echo '::error::Dashboard build inputs or published outputs changed. Run a new workflow from the latest commit.'; exit 1
             fi
             git rebase FETCH_HEAD
