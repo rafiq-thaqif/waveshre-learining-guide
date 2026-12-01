@@ -9,6 +9,7 @@
 #include <esp_system.h>
 #include "dashboard_assets.h"
 #include <ETH.h>
+#include "training_dhcp.h"
 #include <SPI.h>
 #include <Settimino.h>   // Settimino 2.1.0; Platform.h must select ESP32_S3_ETH
 #include <Wire.h>
@@ -70,6 +71,7 @@ public:
 
 // ================= NETWORK ================
 bool eth_connected = false;
+static TrainingDhcp trainingDhcp;
 // USB-only provisioning for the training dashboard. Never echo credentials.
 struct GuiSettings { uint32_t magic; char ssid[33]; char wifiPass[64]; char username[30]; char loginPass[30]; };
 static bool guiValid(const GuiSettings& v);
@@ -80,7 +82,7 @@ static String guiSerialLine;
 static bool guiDiscardLine = false;
 static bool guiValid(const GuiSettings& v) {
   return v.magic==GUI_MAGIC && v.ssid[32]==0 && v.wifiPass[63]==0 && v.username[29]==0 && v.loginPass[29]==0 &&
-    strlen(v.ssid)>0 && (strlen(v.wifiPass)==0 || strlen(v.wifiPass)>=8) && strlen(v.username)>0 && strlen(v.loginPass)>=8;
+    (strlen(v.ssid)>0 || strlen(v.wifiPass)==0) && (strlen(v.wifiPass)==0 || strlen(v.wifiPass)>=8) && strlen(v.username)>0 && strlen(v.loginPass)>=8;
 }
 static void guiLoadSettings() {
   Preferences p; if(!p.begin("gui-setup",true)) return;
@@ -97,14 +99,22 @@ static bool guiDecode(const String& s,char* dest,size_t cap) {
   dest[s.length()/2]=0; return true;
 }
 static void guiReply(const char* type) {
-  StaticJsonDocument<256> d; d["type"]=type; d["version"]="2.0.0"; serializeJson(d,Serial); Serial.println();
+  StaticJsonDocument<256> d; d["type"]=type; d["version"]="2.1.0"; serializeJson(d,Serial); Serial.println();
 }
 bool clearWifiCredentials();
+static bool enableTrainingDhcp();
 static void guiHandleLine(const String& line) {
   if(line=="GUI_STATUS") {
-    StaticJsonDocument<384> d; d["type"]="gui_status"; d["version"]="2.0.0"; d["configured"]=guiConfigured; d["files"]=guiFilesReady; d["http"]=guiHttpReady;
-    d["wifi"]=WiFi.status()==WL_CONNECTED; d["ip"]=WiFi.localIP().toString(); d["ethernet"]=eth_connected; d["ethIp"]=eth_connected?ETH.localIP().toString():String("");
+    StaticJsonDocument<768> d; d["type"]="gui_status"; d["version"]="2.1.0"; d["configured"]=guiConfigured; d["files"]=guiFilesReady; d["http"]=guiHttpReady;
+    d["wifi"]=WiFi.status()==WL_CONNECTED; d["ip"]=WiFi.localIP().toString(); d["ethernet"]=ETH.connected() && ETH.localIP()!=IPAddress(0,0,0,0); d["ethIp"]=d["ethernet"].as<bool>()?ETH.localIP().toString():String("");
+    d["directEnabled"]=trainingDhcp.active(); d["directLease"]=trainingDhcp.leased(); d["directStatus"]=trainingDhcp.status();
     serializeJson(d,Serial); Serial.println(); return;
+  }
+  if(line=="GUI_ETH_ON" || line=="GUI_ETH_OFF") {
+    bool ok=true;
+    if(line=="GUI_ETH_ON") ok=enableTrainingDhcp(); else trainingDhcp.stop();
+    StaticJsonDocument<384> d; d["type"]="gui_eth"; d["version"]="2.1.0"; d["ok"]=ok;
+    d["directEnabled"]=trainingDhcp.active(); d["message"]=trainingDhcp.status(); serializeJson(d,Serial); Serial.println(); return;
   }
   if(!line.startsWith("GUI_CONFIG|")) return;
   GuiSettings candidate{}; candidate.magic=GUI_MAGIC;
@@ -116,6 +126,7 @@ static void guiHandleLine(const String& line) {
     if(end<0 || !guiDecode(line.substring(start,end),fields[i],sizes[i])) {guiReply("gui_config_error");return;} start=end+1;
   }
   if(!guiFilesReady || !guiValid(candidate)){guiReply("gui_config_error");return;}
+  trainingDhcp.stop();
   if(!clearWifiCredentials()){guiReply("gui_config_error");return;}
   Preferences p; if(!p.begin("gui-setup",false)){guiReply("gui_config_error");return;}
   size_t written=p.putBytes("settings",&candidate,sizeof(candidate)); p.end();
@@ -199,12 +210,18 @@ bool clearWifiCredentials() {
 #define ETH_PIN_CS    16
 #define ETH_PIN_RST   39
 struct EthConfig {
-  bool dhcp      = true;              // fresh learners use DHCP; configure static IP for PLC networks
+  bool dhcp      = false;             // fixed Ethernet address for fresh training devices
   char ip[16]    = "192.168.4.178";     // Siemens station Waveshare IP (must be free)
   char mask[16]  = "255.255.254.0";
   char gw[16]    = "";                 // leave empty: internet stays on WiFi
 } ethCfg;
 bool eth_link = false;
+static bool enableTrainingDhcp(){
+  if(!guiConfigured || !guiHttpReady || ethCfg.dhcp || strcmp(ethCfg.ip,"192.168.4.178") || strcmp(ethCfg.mask,"255.255.254.0") || strlen(ethCfg.gw)){
+    trainingDhcp.stop("Finish USB setup and restore default static Ethernet settings first"); return false;
+  }
+  return trainingDhcp.start();
+}
 
 // ================= SIEMENS S7-1200 (READ ONLY) =================
 // Siemens settings and tag definitions are stored in /config.json (LittleFS).
@@ -1158,7 +1175,7 @@ void loadConfig() {
   tagoCfg.enabled = doc["tago"]["enabled"] | false;
   strlcpy(tagoCfg.token, doc["tago"]["token"] | "", sizeof(tagoCfg.token));
   strlcpy(tagoCfg.url,   doc["tago"]["url"]   | "https://api.tago.io/data", sizeof(tagoCfg.url));
-  ethCfg.dhcp = doc["eth"]["dhcp"] | true;
+  ethCfg.dhcp = doc["eth"]["dhcp"] | false;
   strlcpy(ethCfg.ip,   doc["eth"]["ip"]   | "192.168.4.178", sizeof(ethCfg.ip));
   strlcpy(ethCfg.mask, doc["eth"]["mask"] | "255.255.254.0",  sizeof(ethCfg.mask));
   strlcpy(ethCfg.gw,   doc["eth"]["gw"]   | "",               sizeof(ethCfg.gw));
@@ -2206,6 +2223,7 @@ void handleGetModbusTCP(){
   JsonObject e=doc.createNestedObject("eth");
   e["link"]=eth_link; e["hasIp"]=eth_connected;
   e["curIp"]=ETH.localIP().toString();
+  e["directEnabled"]=trainingDhcp.active(); e["directStatus"]=trainingDhcp.status();
   e["dhcp"]=ethCfg.dhcp; e["ip"]=ethCfg.ip; e["mask"]=ethCfg.mask; e["gw"]=ethCfg.gw;
   doc["wifiIp"]=WiFi.status()==WL_CONNECTED?WiFi.localIP().toString():String("");
   String out; serializeJson(doc,out);
@@ -2278,6 +2296,7 @@ void handleSaveEthernet(){
     if(!a.fromString(mask)) {server.send(400,F("text/plain"),F("Invalid subnet mask"));return;}
     if(gw.length() && !a.fromString(gw)) {server.send(400,F("text/plain"),F("Invalid gateway"));return;}
   }
+  trainingDhcp.stop("Ethernet settings changed");
   ethCfg.dhcp=dhcp;
   strlcpy(ethCfg.ip,ip.c_str(),sizeof(ethCfg.ip));
   strlcpy(ethCfg.mask,mask.c_str(),sizeof(ethCfg.mask));
@@ -2896,9 +2915,9 @@ void WiFiEvent(WiFiEvent_t event){
   switch(event){
     case ARDUINO_EVENT_ETH_START:        ETH.setHostname("esp32-gui"); break;
     case ARDUINO_EVENT_ETH_CONNECTED:    eth_link=true;  Serial.println(F("ETH link up")); break;
-    case ARDUINO_EVENT_ETH_DISCONNECTED: eth_link=false; eth_connected=false; Serial.println(F("ETH link down")); break;
+    case ARDUINO_EVENT_ETH_DISCONNECTED: trainingDhcp.noteLinkDown(); eth_link=false; eth_connected=false; Serial.println(F("ETH link down")); break;
     case ARDUINO_EVENT_ETH_GOT_IP:       eth_connected=true; Serial.print(F("ETH IP: ")); Serial.println(ETH.localIP()); preferWifiRoute(); break;
-    case ARDUINO_EVENT_ETH_LOST_IP:      eth_connected=false; break;
+    case ARDUINO_EVENT_ETH_LOST_IP:      trainingDhcp.noteLinkDown(); eth_connected=false; break;
     case ARDUINO_EVENT_WIFI_STA_GOT_IP:  Serial.print(F("WiFi IP: ")); Serial.println(WiFi.localIP()); preferWifiRoute(); break;
     case ARDUINO_EVENT_WIFI_STA_DISCONNECTED: Serial.println(F("WiFi disconnected")); break;
     default: break;
@@ -2913,7 +2932,7 @@ void startEthernet(){
     if(!ip.fromString(ethCfg.ip)) ip=IPAddress(192,168,4,178);
     if(!mask.fromString(ethCfg.mask)) mask=IPAddress(255,255,254,0);
     if(strlen(ethCfg.gw)) gw.fromString(ethCfg.gw);
-    ETH.config(ip, gw, mask, IPAddress(8,8,8,8));
+    if(!ETH.config(ip, gw, mask)) Serial.println(F("Static Ethernet configuration failed"));
   }
 }
 
@@ -2954,11 +2973,12 @@ void setup(){
 
   // Network
   WiFi.onEvent(WiFiEvent);
-  startEthernet();                                  // DHCP by default; static for PLC exercises
+  startEthernet();                                  // static by default; no DHCP server until USB opt-in
   WiFi.persistent(false); WiFi.mode(WIFI_STA); WiFi.setAutoReconnect(true);
-  WiFi.begin(wifiSsid,wifiPassword); WiFi.setSleep(false);  // internet / office network
+  WiFi.setSleep(false);
+  if(wifiSsid[0]) WiFi.begin(wifiSsid,wifiPassword);  // optional Wi-Fi
   unsigned long cs=millis();
-  while(WiFi.status()!=WL_CONNECTED){ if(millis()-cs>15000) break; Serial.print(F(".")); delay(200); }
+  while(wifiSsid[0] && WiFi.status()!=WL_CONNECTED){ if(millis()-cs>15000) break; Serial.print(F(".")); delay(200); }
   Serial.println();
   if(WiFi.status()==WL_CONNECTED) { Serial.print(F("WiFi IP: ")); Serial.println(WiFi.localIP()); preferWifiRoute(); }
   else Serial.println(F("WiFi not connected"));
@@ -2968,7 +2988,7 @@ void setup(){
   lastMetricTickMs=millis(); lastMetricAccMs=millis(); lastMetricsSaveMs=millis();
 
   configTime(8*3600,0,"pool.ntp.org","time.cloudflare.com");
-  struct tm ntpCheck; for(int i=0;i<5;i++) if(getLocalTime(&ntpCheck,1000)) break;
+  struct tm ntpCheck; for(int i=0;WiFi.status()==WL_CONNECTED && i<5;i++) if(getLocalTime(&ntpCheck,1000)) break;
 
   if(sdMounted) initLogFile();
   initRS485();
@@ -3073,6 +3093,7 @@ void setup(){
 //  LOOP
 // ===========================================================
 void loop(){
+  trainingDhcp.poll();
   guiPollSerial();
   if(!guiConfigured || !guiFilesReady || !guiHttpReady){delay(10);return;}
   server.handleClient();
@@ -3082,8 +3103,8 @@ void loop(){
     Serial.printf("Applying Wi-Fi credentials for SSID: %s\n",wifiSsid);
     WiFi.disconnect(false,false);
     delay(100);
-    WiFi.begin(wifiSsid,wifiPassword);
-    if(wifiRollbackPending) wifiRollbackAtMs=millis()+60000UL;
+    if(wifiSsid[0]) {WiFi.begin(wifiSsid,wifiPassword); if(wifiRollbackPending) wifiRollbackAtMs=millis()+60000UL;}
+    else {wifiRollbackPending=false; wifiRollbackAtMs=0;}
   }
   if(wifiRollbackPending && wifiRollbackAtMs){
     if(WiFi.status()==WL_CONNECTED){
@@ -3112,7 +3133,7 @@ void loop(){
   // WiFi watchdog: the built-in auto-reconnect sometimes gives up (e.g. after the access point
   // kicks the board off). If WiFi has been down for 20 s, start a fresh connection attempt.
   { static unsigned long wifiDownSince=0, lastWifiKick=0; unsigned long nw=millis();
-    if(WiFi.status()==WL_CONNECTED) wifiDownSince=0;
+    if(!wifiSsid[0] || WiFi.status()==WL_CONNECTED) wifiDownSince=0;
     else { if(!wifiDownSince) wifiDownSince=nw;
            if(nw-wifiDownSince>20000 && nw-lastWifiKick>20000){ lastWifiKick=nw; Serial.println(F("WiFi down 20 s - reconnecting")); WiFi.disconnect(); WiFi.begin(wifiSsid,wifiPassword); } } }
   if(!mqtt.connected()) { for(size_t i=0;i<MAX_SIEMENS_TAGS;i++) siemensMqttSentValid[i]=false; siemensOnlineMqttSent=false; }
