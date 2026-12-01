@@ -1,7 +1,11 @@
 from pathlib import Path
 import hashlib
 root=Path(__file__).resolve().parent / "ESP32_GUI"
-files=sorted(p for p in (root/"data").iterdir() if p.is_file() and p.name not in {"poo.gif", "users.json"})
+files=sorted(p for p in (root/"data").iterdir() if p.is_file() and p.name != "poo.gif")
+expected={"config.json","index.html","iot.html","login.html","msf_logo.png","network.html","sdcard.html","shrdc_logo.png","style.css","telegram.html","telegram.json","variables.json"}
+actual={p.name for p in files}
+if actual!=expected:
+    raise SystemExit(f"Toolkit asset mismatch. Delete stale assets: {sorted(actual-expected)}; restore missing assets: {sorted(expected-actual)}")
 lines=["#pragma once", "#include <Arduino.h>", "#include <LittleFS.h>"]
 for i,p in enumerate(files):
     b=p.read_bytes(); lines.append(f"static const uint8_t guiAsset{i}[] PROGMEM = {{")
