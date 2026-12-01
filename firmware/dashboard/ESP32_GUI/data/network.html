@@ -14,6 +14,10 @@
     .net-panel dt{color:#555}.net-panel dd{margin:0;font-weight:600;overflow-wrap:anywhere}
     .net-field{display:block;margin:14px 0}
     .net-field input{display:block;width:100%;margin-top:5px;padding:9px;border:1px solid #ccc;border-radius:5px;font-size:14px;background:white}
+    .net-password-row{display:flex;gap:8px;align-items:center;margin-top:5px}
+    .net-password-row input{min-width:0;flex:1;margin-top:0}
+    .net-password-row button{flex-shrink:0}
+    .net-reminder{margin:0 0 18px}
     .net-actions{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
     .net-secondary{background:white;color:#333;border:1px solid #ccc;border-radius:5px;padding:8px 10px;cursor:pointer}
     .net-panel button:disabled{opacity:.5;cursor:not-allowed}
@@ -39,6 +43,7 @@
 <main class="container-wide net-wrap">
   <h1>Network Configuration</h1>
   <p style="font-size:14px;color:#555;line-height:1.6">Connect your toolkit dashboard to Wi-Fi without changing its fixed Ethernet recovery address.</p>
+  <div class="net-notice net-reminder"><strong>Important — same Wi-Fi network:</strong> To access this dashboard using its Wi-Fi IP address, connect your laptop to the same local Wi-Fi network as the Waveshare. Both devices must be allowed to communicate; guest networks or client isolation may prevent access even when the network name is the same.</div>
   <div class="net-grid">
     <section class="net-panel">
       <div class="iot-col-title">Ethernet</div>
@@ -56,18 +61,19 @@
         <h3>Connection status</h3>
         <dl><dt>Wi-Fi status</dt><dd id="wifiStatus">Checking…</dd><dt>Connected SSID</dt><dd id="connectedSsid">—</dd><dt>Assigned IP</dt><dd id="wifiIp">—</dd><dt>Signal strength</dt><dd id="wifiRssi">—</dd><dt>Settings source</dt><dd id="source">—</dd></dl>
         <p><a id="wifiLink" hidden target="_blank" rel="noopener noreferrer">Open Wi-Fi dashboard ↗</a></p>
+        <p>Connect your laptop to the same Wi-Fi network before opening this address.</p>
       </div>
       <div class="mqtt-broker-section">
         <h3>Join a 2.4 GHz Wi-Fi network</h3>
         <form id="wifiForm">
           <label class="net-field">Network name (SSID)<input id="ssid" required maxlength="32" autocomplete="off" spellcheck="false"></label>
-          <label class="net-field">Wi-Fi password<input id="password" type="password" maxlength="63" autocomplete="new-password"></label>
+          <div class="net-field"><label for="password">Wi-Fi password</label><div class="net-password-row"><input id="password" type="password" maxlength="63" autocomplete="new-password"><button class="net-secondary" id="passwordToggle" type="button" aria-controls="password" aria-pressed="false">Show password</button></div></div>
           <label><input id="openNetwork" type="checkbox"> Open network (no password)</label>
-          <p>For the same saved network, leave the password blank to retain it. For a new secured network, enter its password. Your stored password is never displayed.</p>
-          <div class="net-actions"><button class="btn-add-reg" id="save" type="submit" disabled>Save &amp; Connect</button><button class="net-secondary" id="restore" type="button" disabled>Restore USB Wi-Fi defaults</button></div>
+          <p>For the same saved network, leave the password blank to retain it. For a new secured network, enter its password. Use Show password to check what you type. Previously stored passwords are never retrieved or displayed.</p>
+          <div class="net-actions"><button class="btn-add-reg" id="save" type="submit" disabled>Save &amp; Connect</button><button class="net-secondary" id="restore" type="button" disabled>Restore initial Wi-Fi settings</button></div>
         </form>
         <div class="net-msg" id="message" role="status" aria-live="polite"></div>
-        <p>Changes are saved on the board. If the new connection fails for 60 seconds while the board remains powered, it attempts to restore the previous settings. Use the Ethernet address or USB setup to recover if necessary. Restore USB defaults disconnects Wi-Fi if USB setup did not include a network.</p>
+        <p>Changes are saved on the board. If the new connection fails for 60 seconds while the board remains powered, it attempts to restore the previous settings. Use the Ethernet address or USB setup to recover if necessary. Restoring initial Wi-Fi settings uses the settings stored during USB setup. For new installations, USB setup contains no Wi-Fi details, so this disconnects Wi-Fi.</p>
       </div>
     </section>
   </div>
@@ -78,7 +84,9 @@ const $=id=>document.getElementById(id);
 let state=null, busy=false, first=true, refreshing=false;
 const bytes=s=>new TextEncoder().encode(s).length;
 function msg(text,kind=''){ $('message').textContent=text;$('message').className='net-msg '+kind; }
-function controls(){const disabled=busy||!state||state.changing;$('save').disabled=disabled;$('restore').disabled=disabled;$('password').disabled=$('openNetwork').checked;}
+function showPassword(show){$('password').type=show?'text':'password';$('passwordToggle').textContent=show?'Hide password':'Show password';$('passwordToggle').setAttribute('aria-pressed',String(show));}
+function controls(){const disabled=busy||!state||state.changing;$('save').disabled=disabled;$('restore').disabled=disabled;const open=$('openNetwork').checked;$('password').disabled=open||busy;$('passwordToggle').disabled=open||busy;if(open||busy)showPassword(false);}
+$('passwordToggle').addEventListener('click',()=>showPassword($('password').type==='password'));
 function ipv4(s){return typeof s==='string' && s.split('.').length===4 && s.split('.').every(v=>/^\d{1,3}$/.test(v)&&Number(v)<=255) && s!=='0.0.0.0';}
 async function request(path,options){const r=await fetch(path,{cache:'no-store',...options});if(r.redirected){location.assign('/login');throw Error('Please sign in again.');}if(!r.ok)throw Error(await r.text());return r;}
 async function refresh(){if(refreshing||busy)return;refreshing=true;try{
@@ -88,12 +96,12 @@ async function refresh(){if(refreshing||busy)return;refreshing=true;try{
  $('connectedSsid').textContent=state.connectedSsid||'—';$('wifiIp').textContent=state.ip||'—';$('wifiRssi').textContent=state.connected?state.rssi+' dBm':'—';$('source').textContent=state.credentialSource||'—';
  const link=$('wifiLink');link.hidden=!(state.connected&&ipv4(state.ip));if(!link.hidden)link.href='http://'+state.ip+'/';else link.removeAttribute('href');
  if(first||(before&&before.changing&&!state.changing)){$('ssid').value=state.ssid||'';$('openNetwork').checked=!!state.ssid&&!state.hasPassword;first=false;}
- if(before&&before.changing&&!state.changing)msg(state.connected?'Wi-Fi connected to '+state.connectedSsid+'. Verify the assigned address above.':'Wi-Fi not connected. Check credentials or use USB recovery.',state.connected?'ok':'error');
+ if(before&&before.changing&&!state.changing)msg(state.connected?'Wi-Fi connected to '+state.connectedSsid+'. Connect your laptop to the same Wi-Fi network, then verify the assigned address above.':'Wi-Fi not connected. Check credentials or use USB recovery.',state.connected?'ok':'error');
  }catch(e){state=null;msg('Could not read network status. Reopen the dashboard via Ethernet if the Wi-Fi address changed.','error');}finally{refreshing=false;controls();}}
-async function submit(payload){busy=true;controls();try{const r=await request('/saveWifiConfig',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});msg(await r.text(),'ok');$('password').value='';if(state)state.changing=true;}catch(e){msg(e.message,'error');}finally{busy=false;controls();setTimeout(refresh,1200);}}
+async function submit(payload){busy=true;controls();try{const r=await request('/saveWifiConfig',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});msg(await r.text(),'ok');$('password').value='';showPassword(false);if(state)state.changing=true;}catch(e){msg(e.message,'error');}finally{busy=false;controls();setTimeout(refresh,1200);}}
 $('openNetwork').addEventListener('change',controls);
 $('wifiForm').addEventListener('submit',e=>{e.preventDefault();if(busy||!state||state.changing)return;const ssid=$('ssid').value,password=$('password').value,openNetwork=$('openNetwork').checked;if(!ssid.trim()||bytes(ssid)>32){msg('SSID must be 1–32 UTF-8 bytes.','error');return;}if(!openNetwork&&password&&(bytes(password)<8||bytes(password)>63)){msg('Password must be 8–63 UTF-8 bytes.','error');return;}if(!openNetwork&&!password&&(ssid!==state.ssid||!state.hasPassword)){msg('Enter the password or explicitly select open network.','error');return;}submit({ssid,password:openNetwork?'':password,openNetwork});});
-$('restore').addEventListener('click',()=>{if(!busy&&state&&!state.changing&&confirm('Restore the Wi-Fi settings supplied over USB? This may disconnect Wi-Fi.'))submit({useFirmwareFallback:true});});
+$('restore').addEventListener('click',()=>{if(!busy&&state&&!state.changing&&confirm('Restore the initial Wi-Fi settings from USB setup? This may disconnect Wi-Fi.'))submit({useFirmwareFallback:true});});
 refresh();setInterval(refresh,2500);
 </script>
 </body>
