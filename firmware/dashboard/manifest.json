@@ -1,6 +1,6 @@
 {
   "name": "Waveshare ESP32-S3 Company Dashboard",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "new_install_prompt_erase": true,
   "new_install_improv_wait_time": 0,
   "builds": [
@@ -9,7 +9,7 @@
       "improv": false,
       "parts": [
         {
-          "path": "dashboard-v1-merged.bin",
+          "path": "dashboard-v2-merged.bin",
           "offset": 0
         }
       ]

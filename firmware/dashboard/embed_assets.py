@@ -1,7 +1,7 @@
 from pathlib import Path
 import hashlib
 root=Path(__file__).resolve().parent / "ESP32_GUI"
-files=sorted((root/"data").iterdir())
+files=sorted(p for p in (root/"data").iterdir() if p.is_file() and p.name not in {"poo.gif", "users.json"})
 lines=["#pragma once", "#include <Arduino.h>", "#include <LittleFS.h>"]
 for i,p in enumerate(files):
     b=p.read_bytes(); lines.append(f"static const uint8_t guiAsset{i}[] PROGMEM = {{")
