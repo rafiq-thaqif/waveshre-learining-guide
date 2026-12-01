@@ -531,40 +531,63 @@
   const guiFlash = $('#gui-flash');
   if (guiFlash) {
     const fields = ['gui-ssid','gui-wifi-pass','gui-user','gui-login-pass'].map(id => $('#' + id));
-    const send = $('#gui-send'), check = $('#gui-check'), build = $('#gui-build'), result = $('#gui-result'), link = $('#gui-link');
+    const send = $('#gui-send'), check = $('#gui-check'), enable = $('#gui-eth-enable'), disable = $('#gui-eth-disable'), confirmDirect = $('#gui-isolated'), build = $('#gui-build'), result = $('#gui-result'), link = $('#gui-link'), wifiLink = $('#gui-wifi-link');
     let ready = false, busy = false;
     const values = () => fields.map(el => el.value);
     function valid() {
       const [ssid,wifi,user,password] = values();
-      return !!ssid.trim() && utf8Length(ssid)<=32 && (!wifi || utf8Length(wifi)>=8 && utf8Length(wifi)<=63) && !!user.trim() && utf8Length(user)<=29 && utf8Length(password)>=8 && utf8Length(password)<=29 && !values().some(v=>v.includes('\0'));
+      return (!ssid || !!ssid.trim()) && (!wifi || !!ssid.trim()) && utf8Length(ssid)<=32 && (!wifi || utf8Length(wifi)>=8 && utf8Length(wifi)<=63) && !!user.trim() && utf8Length(user)<=29 && utf8Length(password)>=8 && utf8Length(password)<=29 && !values().some(v=>v.includes('\0'));
     }
     function validationMessage(){
       const [ssid,wifi,user,password]=values();
-      if(!ssid.trim()) return 'Enter your Wi-Fi network name (SSID).';
+      if((ssid && !ssid.trim()) || (wifi && !ssid.trim())) return 'Enter a valid Wi-Fi SSID, or leave both Wi-Fi fields blank for Ethernet-first setup.';
       if(utf8Length(ssid)>32) return 'The Wi-Fi SSID must be no more than 32 UTF-8 bytes.';
       if(wifi && (utf8Length(wifi)<8 || utf8Length(wifi)>63)) return 'Use a Wi-Fi password of 8–63 UTF-8 bytes, or leave it blank only for an open network.';
       if(!user.trim()) return 'Choose a dashboard username.';
       if(utf8Length(user)>29) return 'The dashboard username must be no more than 29 UTF-8 bytes.';
       if(utf8Length(password)<8 || utf8Length(password)>29) return 'Choose a dashboard password of 8–29 UTF-8 bytes.';
-      return 'All four settings are valid. Connect the Waveshare by USB-C, then send the settings.';
+      return 'Login settings are valid. Wi-Fi is optional. Connect by USB-C, then send the settings.';
     }
     function controls(){
       guiFlash.disabled=!ready||busy;
       // Sending settings must not depend on the static GitHub build-status file:
       // the learner may already have flashed the firmware even if Pages is stale.
       send.disabled=busy||!valid();
-      check.disabled=busy;
+      check.disabled=busy; enable.disabled=busy||!confirmDirect.checked; disable.disabled=busy;
       const help=$('#gui-send-help');
       if(help) help.textContent=validationMessage();
     }
-    function message(text,state=''){result.textContent=text;result.classList.toggle('connected',state==='connected');result.classList.toggle('error',state==='error');link.hidden=true;link.removeAttribute('href');}
-    fields.forEach(f=>f.addEventListener('input',controls));
+    function message(text,state=''){result.textContent=text;result.classList.toggle('connected',state==='connected');result.classList.toggle('error',state==='error');link.hidden=true;link.removeAttribute('href');wifiLink.hidden=true;wifiLink.removeAttribute('href');}
+    fields.forEach(f=>f.addEventListener('input',controls)); confirmDirect.addEventListener('change',controls);
     [['gui-wifi-toggle',fields[1]],['gui-login-toggle',fields[3]]].forEach(([id,el])=>$('#'+id).addEventListener('click',()=>{const show=el.type==='password';el.type=show?'text':'password';$('#'+id).textContent=show?'Hide':'Show';}));
     controls();
-    (async()=>{try{const r=await fetch('./firmware/dashboard/build-status.json?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error();const d=await r.json();ready=d.ready===true&&d.version==='2.0.0' && /^[a-f0-9]{64}$/.test(d.sha256||'');build.textContent=ready?'Custom dashboard firmware is ready (v2.0.0).':(d.message||'Build the dashboard firmware first.');}catch(_){build.textContent='Dashboard firmware build unavailable. Check GitHub Actions.';}build.classList.toggle('ready',ready);controls();})();
-    async function exchange(command,predicate){let connection;try{connection=await openStaSerialPort();await new Promise(r=>setTimeout(r,350));if(command.startsWith('GUI_CONFIG|')){await connection.writer.write(new TextEncoder().encode('GUI_STATUS\n'));const status=await waitForStaJson(connection.reader,v=>v.type==='gui_status',15000);if(status.version!=='2.0.0')throw new Error('Install Custom Dashboard v2 before sending settings.');if(!status.files)throw new Error('Dashboard files are not ready. Try a clean flash with full erase.');}await connection.writer.write(new TextEncoder().encode(command+'\n'));return await waitForStaJson(connection.reader,predicate,15000);}catch(error){if((error.message||'').includes('STA firmware is installed'))throw new Error('No Custom Dashboard firmware response. Confirm the dashboard firmware was flashed, reconnect the USB-C cable, and select the Waveshare serial port.');throw error;}finally{await closeStaSerial(connection);}}
-    send.addEventListener('click',async()=>{if(busy||!valid())return;busy=true;controls();message('Select the Waveshare USB serial port.');try{const d=await exchange('GUI_CONFIG|'+values().map(hexEncodeUtf8).join('|'),v=>v.type==='gui_config_saved'||v.type==='gui_config_error');if(d.type!=='gui_config_saved'||d.version!=='2.0.0')throw new Error('Settings rejected. Check the fields and confirm the dashboard firmware finished installing.');fields[1].value='';fields[3].value='';fields[1].type='password';fields[3].type='password';$('#gui-wifi-toggle').textContent='Show';$('#gui-login-toggle').textContent='Show';message('Settings saved. The board is restarting. Allow around 30 seconds, then find its dashboard IP.');}catch(e){message(e.message||'Could not send dashboard settings.','error');}finally{busy=false;controls();}});
-    check.addEventListener('click',async()=>{if(busy)return;busy=true;controls();message('Select the Waveshare USB serial port.');try{const d=await exchange('GUI_STATUS',v=>v.type==='gui_status');if(d.version!=='2.0.0')throw new Error('Install Custom Dashboard firmware first.');if(!d.files)throw new Error('Dashboard filesystem is not ready. Try a clean flash with full erase.');if(!d.configured)throw new Error('Send Wi-Fi and dashboard settings first.');const ip=d.wifi?d.ip:d.ethernet?d.ethIp:'';if(!d.http||!validIPv4(ip)||/^(0|127)\./.test(ip))throw new Error('Dashboard not connected yet. Check Wi-Fi settings, wait for startup and try again.');message('Dashboard ready. '+(d.wifi?'Wi-Fi':'Ethernet')+' IP: '+ip,'connected');link.href='http://'+ip+'/';link.textContent='Open Custom Dashboard ('+ip+') ↗';link.hidden=false;}catch(e){message(e.message||'Could not read dashboard status.','error');}finally{busy=false;controls();}});
+    (async()=>{try{const r=await fetch('./firmware/dashboard/build-status.json?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error();const d=await r.json();ready=d.ready===true&&d.version==='2.1.0' && /^[a-f0-9]{64}$/.test(d.sha256||'');build.textContent=ready?'Custom dashboard firmware is ready (v2.1.0).':(d.message||'Build the dashboard firmware first.');}catch(_){build.textContent='Dashboard firmware build unavailable. Check GitHub Actions.';}build.classList.toggle('ready',ready);controls();})();
+    async function exchange(command,predicate){let connection;try{connection=await openStaSerialPort();await new Promise(r=>setTimeout(r,350));if(command.startsWith('GUI_CONFIG|')||command.startsWith('GUI_ETH_')){await connection.writer.write(new TextEncoder().encode('GUI_STATUS\n'));const status=await waitForStaJson(connection.reader,v=>v.type==='gui_status',15000);if(status.version!=='2.1.0')throw new Error('Install Custom Dashboard v2.1 before sending settings.');if(!status.files)throw new Error('Dashboard files are not ready. Try a clean flash with full erase.');}await connection.writer.write(new TextEncoder().encode(command+'\n'));return await waitForStaJson(connection.reader,predicate,15000);}catch(error){if((error.message||'').includes('STA firmware is installed'))throw new Error('No Custom Dashboard firmware response. Confirm the dashboard firmware was flashed, reconnect the USB-C cable, and select the Waveshare serial port.');throw error;}finally{await closeStaSerial(connection);}}
+    send.addEventListener('click',async()=>{if(busy||!valid())return;busy=true;controls();message('Select the Waveshare USB serial port.');try{const d=await exchange('GUI_CONFIG|'+values().map(hexEncodeUtf8).join('|'),v=>v.type==='gui_config_saved'||v.type==='gui_config_error');if(d.type!=='gui_config_saved'||d.version!=='2.1.0')throw new Error('Settings rejected. Check the fields and confirm the dashboard firmware finished installing.');fields[1].value='';fields[3].value='';fields[1].type='password';fields[3].type='password';$('#gui-wifi-toggle').textContent='Show';$('#gui-login-toggle').textContent='Show';message('Settings saved. Wait for restart, connect Ethernet directly, then enable temporary laptop IP assignment in Step 04.');}catch(e){message(e.message||'Could not send dashboard settings.','error');}finally{busy=false;controls();}});
+    async function setDirect(on){
+      if(busy || (on&&!confirmDirect.checked))return;
+      busy=true; controls(); message('Select the Waveshare USB serial port.');
+      try {
+        const d=await exchange(on?'GUI_ETH_ON':'GUI_ETH_OFF',v=>v.type==='gui_eth');
+        if(d.version!=='2.1.0'||!d.ok)throw new Error(d.message||'Direct Ethernet setup failed.');
+        message(on?'Temporary laptop IP assignment enabled. Leave Windows IPv4 automatic. Wait for Windows to receive 192.168.4.176, then open the fixed dashboard address. '+d.message:'Laptop DHCP disabled. Unplug Ethernet or keep the current lease only on this isolated link.', 'connected');
+        if(on){link.href='http://192.168.4.178/';link.textContent='Open Ethernet Dashboard (192.168.4.178) ↗';link.hidden=false;}
+      } catch(e){message(e.message||'Could not change direct Ethernet mode.','error');}
+      finally{busy=false;controls();}
+    }
+    enable.addEventListener('click',()=>setDirect(true)); disable.addEventListener('click',()=>setDirect(false));
+    check.addEventListener('click',async()=>{if(busy)return;busy=true;controls();message('Select the Waveshare USB serial port.');try{
+      const d=await exchange('GUI_STATUS',v=>v.type==='gui_status');
+      if(d.version!=='2.1.0')throw new Error('Install Custom Dashboard v2.1 first.');
+      if(!d.files)throw new Error('Dashboard filesystem is not ready. Try a clean flash with full erase.');
+      if(!d.configured)throw new Error('Send dashboard login settings over USB first.');
+      if(!d.http)throw new Error('Dashboard is still starting. Try again.');
+      const eth=d.ethernet&&validIPv4(d.ethIp)&&!/^(0|127)\./.test(d.ethIp);
+      const wifi=d.wifi&&validIPv4(d.ip)&&!/^(0|127)\./.test(d.ip);
+      message('Ethernet: '+(eth?d.ethIp:'not connected')+' | Wi-Fi: '+(wifi?d.ip:'not connected')+' | '+(d.directStatus||'Laptop DHCP disabled')+(d.directLease?' (DHCP ACK sent)':''),eth||wifi?'connected':'');
+      if(eth){link.href='http://'+d.ethIp+'/';link.textContent='Open Ethernet Dashboard ('+d.ethIp+') ↗';link.hidden=false;}
+      if(wifi){wifiLink.href='http://'+d.ip+'/';wifiLink.textContent='Open Wi-Fi Dashboard ('+d.ip+') ↗';wifiLink.hidden=false;}
+    }catch(e){message(e.message||'Could not read dashboard status.','error');}finally{busy=false;controls();}});
   }
 
   const initial = location.hash.replace('#',''); showView(initial || 'home');
