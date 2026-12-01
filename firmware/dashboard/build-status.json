@@ -1,5 +1,7 @@
 {
-  "ready": false,
+  "ready": true,
   "version": "2.0.0",
-  "message": "Custom Dashboard v2 build pending. Run Build Company Dashboard firmware in GitHub Actions."
+  "sha256": "ce1949b76ac0d04605567a9f95e52d79760c430cf9b6fb4f653738c8bc9fe334",
+  "settimino_commit": "d2fa3aaddeb44fea6a59265723786d1c52c6ae7b",
+  "message": "Company dashboard v2 firmware and assets built successfully."
 }
