@@ -1,6 +1,5 @@
 {
   "botToken": "",
   "chatId": "",
-  "enabled": false,
-  "rejectThreshold": 10
+  "enabled": false
 }
