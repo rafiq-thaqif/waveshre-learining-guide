@@ -221,7 +221,7 @@
       <!-- Ethernet port of this gateway (PLC network) -->
       <div class="rs485-section">
         <div class="rs485-section-title">
-          Ethernet Port (PLC network)
+          Ethernet Port (Direct setup / PLC network)
           <div class="title-actions">
             <span id="ethStatusBadge" class="device-status-badge unknown">
               <span class="device-status-dot"></span> Unknown
@@ -230,21 +230,21 @@
         </div>
         <div class="mb-info">
           Ethernet IP now: <b><span id="ethCurIp">?</span></b> &nbsp;|&nbsp; WiFi IP: <b><span id="wifiCurIp">?</span></b><br>
-          For this Siemens station: PLC 192.168.4.177 &rarr; Waveshare 192.168.4.178, subnet 255.255.254.0.
+          Default direct setup: Waveshare 192.168.4.178, laptop 192.168.4.176, subnet 255.255.254.0. PLC 192.168.4.177 is reserved. <br>Temporary laptop DHCP: <b id="directEthStatus">--</b>. Enable/disable only using the learning guide over USB. Do not enable on a shared LAN.
         </div>
         <form id="ethForm">
           <div class="rs-field-row">
             <label>Address Mode</label>
             <select name="dhcp" id="selEthMode" onchange="onEthModeChange()">
-              <option value="0">Fixed IP (recommended for PLC networks)</option>
-              <option value="1">DHCP (automatic)</option>
+              <option value="0">Fixed IP (default / PLC networks)</option>
+              <option value="1">DHCP client (router assigns this board an IP)</option>
             </select>
           </div>
           <div id="ethStaticFields">
             <div class="rs-field-row">
-              <label>Gateway IP</label>
+              <label>Device IP</label>
               <input name="ip" id="inpEthIp" placeholder="e.g. 192.168.4.178" style="max-width:150px;">
-              <span style="font-size:11px;color:#aaa;">This device on the PLC network &mdash; must be unused</span>
+              <span style="font-size:11px;color:#aaa;">This device address &mdash; must be unused on a shared network</span>
             </div>
             <div class="rs-field-row">
               <label>Subnet Mask</label>
@@ -724,6 +724,7 @@ async function loadModbusTCP(first){
     else if(d.deviceConnected) setBadge('tcpStatusBadge','connected','PLC Connected');
     else setBadge('tcpStatusBadge','disconnected','Not Connected');
     if(d.eth){
+      document.getElementById('directEthStatus').textContent=d.eth.directStatus||'Disabled';
       document.getElementById('ethCurIp').textContent = d.eth.hasIp ? d.eth.curIp : 'none';
       if(!d.eth.link) setBadge('ethStatusBadge','disconnected','No Cable');
       else if(d.eth.hasIp) setBadge('ethStatusBadge','connected','Link Up');

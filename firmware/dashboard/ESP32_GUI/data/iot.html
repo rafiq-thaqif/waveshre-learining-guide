@@ -100,7 +100,7 @@
           </div>
           <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
             <button type="submit" class="btn-save-formula" id="btnSaveWifi">Save &amp; Connect</button>
-            <button type="button" class="btn-clear-formula" onclick="useFirmwareWifiDefaults()">Restore USB setup Wi-Fi</button>
+            <button type="button" class="btn-clear-formula" onclick="useFirmwareWifiDefaults()">Restore USB setup Wi-Fi / disconnect</button>
             <span id="wifiSaveMsg" style="font-size:12px;font-weight:700;"></span>
           </div>
         </form>
@@ -344,7 +344,7 @@ async function loadWifiConfig(updateForm=false){
       document.getElementById('wifiPasswordInput').value='';
     document.getElementById('wifiPasswordInput').type='password';
     document.getElementById('btnToggleWifiPassword').textContent='Show';
-      document.getElementById('wifiOpenNetwork').checked=!d.hasPassword;
+      document.getElementById('wifiOpenNetwork').checked=!!d.ssid&&!d.hasPassword;
     }
     document.getElementById('wifiPasswordInput').placeholder=d.hasPassword?'Saved password — leave blank to keep it':'Enter Wi-Fi password';
     document.getElementById('wifiConnectedSsid').textContent=d.connectedSsid||'Not connected';
@@ -358,6 +358,7 @@ async function loadWifiConfig(updateForm=false){
   }
 }
 
+document.getElementById('wifiPasswordInput').addEventListener('input', function(){if(this.value) document.getElementById('wifiOpenNetwork').checked=false;});
 document.getElementById('wifiForm').onsubmit=async function(e){
   e.preventDefault();
   const msg=document.getElementById('wifiSaveMsg');
@@ -380,13 +381,13 @@ document.getElementById('wifiForm').onsubmit=async function(e){
 };
 
 async function useFirmwareWifiDefaults(){
-  if(!confirm('Clear dashboard-saved Wi-Fi credentials and reconnect using the Wi-Fi network last supplied over USB? The dashboard may disconnect.')) return;
+  if(!confirm('Clear dashboard-saved Wi-Fi credentials and restore USB setup Wi-Fi (disconnect Wi-Fi if none was supplied)? Ethernet remains available with a suitable laptop IP.')) return;
   const msg=document.getElementById('wifiSaveMsg'); msg.style.color='#555'; msg.textContent='Restoring USB setup Wi-Fi...';
   try {
     const r=await fetch('/saveWifiConfig',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({useFirmwareFallback:true})});
     const t=await r.text();
     if(!r.ok) throw new Error(t||'Could not restore defaults');
-    msg.style.color='#16a34a'; msg.textContent='Saved. Reconnecting with USB setup Wi-Fi credentials.';
+    msg.style.color='#16a34a'; msg.textContent='Saved. Restoring USB setup Wi-Fi; if no SSID was supplied, Wi-Fi will disconnect.';
     setTimeout(()=>loadWifiConfig(true),6000);
   } catch(e){ msg.style.color='#dc2626'; msg.textContent=e.message||'Restore failed'; }
 }

@@ -29,7 +29,7 @@
     "enabled": false
   },
   "eth": {
-    "dhcp": true,
+    "dhcp": false,
     "ip": "192.168.4.178",
     "mask": "255.255.254.0",
     "gw": ""
