@@ -1,5 +1,6 @@
 {
-  "ready": false,
+  "ready": true,
   "version": "3.0.0",
-  "message": "Toolkit Dashboard v3 build pending. Run Build Company Dashboard firmware in GitHub Actions."
+  "sha256": "0be05efd99b73a471a813d0c056ae8414aa5283cafc72f4ad63e9b65ef69e3c9",
+  "message": "Toolkit dashboard v3 firmware and assets built successfully."
 }
