@@ -26,3 +26,5 @@ The Guide page includes official Waveshare downloads and a browser-based install
 ## MQTT / Node-RED public learning mode
 
 The MQTT tab follows the Aedes / Node-RED exercise: local software setup, an importable broker + CH1/CH2 Inject flow, browser flashing, USB provisioning, connection checks, and a board-hosted read-only status dashboard. The original MAIN_MQTT_ALL source was not supplied; this is a protocol reconstruction. See [node-red/README.md](node-red/README.md). Run the **Build MQTT firmware** workflow to produce the v2 binary before flashing. Existing STA/factory firmware and digital twin assets are unchanged.
+
+Custom Dashboard v3.0 — Toolkit Edition
