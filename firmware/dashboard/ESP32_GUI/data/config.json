@@ -25,111 +25,11 @@
     "parity": "None",
     "stopBits": 1,
     "dataBits": 8,
-    "addr": "1",
-    "enabled": false
-  },
-  "eth": {
-    "dhcp": false,
-    "ip": "192.168.4.178",
-    "mask": "255.255.254.0",
-    "gw": ""
-  },
-  "mbtcp": {
-    "ip": "192.168.250.7",
-    "port": 502,
-    "unitId": 1,
-    "pollIntervalMs": 500,
-    "publishInterval": 1000,
-    "enabled": false
-  },
-  "siemens": {
-    "enabled": false,
-    "ip": "192.168.4.177",
-    "port": 102,
-    "pollIntervalMs": 100,
-    "tags": [
-      {
-        "name": "ESO",
-        "address": "I1.1",
-        "enabled": true,
-        "activeLow": true
-      },
-      {
-        "name": "S1",
-        "address": "I0.1",
-        "enabled": true,
-        "activeLow": true
-      },
-      {
-        "name": "S2",
-        "address": "I0.2",
-        "enabled": true,
-        "activeLow": false
-      },
-      {
-        "name": "S3",
-        "address": "I0.3",
-        "enabled": true,
-        "activeLow": false
-      },
-      {
-        "name": "B1",
-        "address": "I0.5",
-        "enabled": true,
-        "activeLow": false
-      },
-      {
-        "name": "B2",
-        "address": "I0.6",
-        "enabled": true,
-        "activeLow": false
-      },
-      {
-        "name": "B3",
-        "address": "I0.7",
-        "enabled": true,
-        "activeLow": false
-      },
-      {
-        "name": "B4",
-        "address": "I1.0",
-        "enabled": true,
-        "activeLow": false
-      },
-      {
-        "name": "K1",
-        "address": "Q0.3",
-        "enabled": true,
-        "activeLow": false
-      },
-      {
-        "name": "TL1",
-        "address": "Q1.0",
-        "enabled": true,
-        "activeLow": false
-      },
-      {
-        "name": "TL2",
-        "address": "Q0.7",
-        "enabled": true,
-        "activeLow": false
-      },
-      {
-        "name": "TL3",
-        "address": "Q0.6",
-        "enabled": true,
-        "activeLow": false
-      }
-    ]
+    "addr": "1"
   },
   "mqttMode": "local",
   "mqttProto": "tcp",
   "mqttHost": "",
   "mqttPort": 1883,
-  "mqttPath": "",
-  "tago": {
-    "enabled": false,
-    "token": "",
-    "url": "https://api.tago.io/data"
-  }
+  "mqttPath": ""
 }

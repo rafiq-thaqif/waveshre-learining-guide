@@ -1249,3 +1249,11 @@ body.login-page { padding-top: 0; background: #f0f2f5; }
   .tg-field-hint { margin-left: 0; }
   .sd-status-grid { flex-direction: column; }
 }
+/* Keep all dashboard navigation links reachable on narrow screens. */
+@media (max-width: 850px) {
+  .topnav { justify-content:flex-start; gap:6px; padding:0 8px; }
+  .topnav img { height:24px; max-width:66px; }
+  .topnav-links { overflow-x:auto; min-width:0; flex:1; }
+  .topnav-right { position:static; }
+  .btn-logout { padding:6px 8px; }
+}

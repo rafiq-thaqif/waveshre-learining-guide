@@ -5,43 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ESP32 Dashboard</title>
   <link rel="stylesheet" href="/style.css">
-  <style>
-    .mb-table-wrap { display:flex; gap:20px; align-items:flex-start; overflow-x:auto; }
-    .mb-table-wrap .mb-table { flex:1; min-width:0; margin-top:0; }
-    @media (max-width: 900px) { .mb-table-wrap { flex-direction:column; gap:0; } .mb-table-wrap .mb-table { width:100%; } #mbTable2 thead { display:none; } }
-    .mb-table td:nth-child(1) { color:#9ca3af; width:36px; }
-    .mb-table td:nth-child(4) { font-family:monospace; color:#6b7280; }
-    .mb-table .mb-val-num { font-family:monospace; font-weight:700; font-size:14px; color:#111827; }
-    .mb-table .mb-err { color:#b91c1c; font-size:12px; font-weight:600; }
-    .mb-table .mb-wait { color:#9ca3af; }
-    .mb-empty { text-align:center; color:#9ca3af; padding:18px !important; }
-    .mb-badge { font-size:12px; font-weight:700; padding:4px 10px; border-radius:999px; }
-    /* High-contrast machine-state badge */
-    .mb-badge.connected    { background:#166534; color:#ffffff; border:1px solid #14532d; }
-    .mb-badge.disconnected { background:#991b1b; color:#ffffff; border:1px solid #7f1d1d; }
-    .mb-badge.idle         { background:#1d4ed8; color:#ffffff; border:1px solid #1e40af; }
-    .mb-badge.unknown      { background:#374151; color:#ffffff; border:1px solid #1f2937; }
-    .mb-config-link { font-size:12px; font-weight:600; color:#2563eb; text-decoration:none; border:1px solid #2563eb; border-radius:6px; padding:4px 10px; }
-    .mb-config-link:hover { background:#eff6ff; }
-    .mb-table td.mb-for { color:#6b7280; font-family:monospace; white-space:nowrap; }
-    .mb-foot { font-size:11px; color:#9ca3af; margin:6px 2px 0; }
-    .mb-table tr.mb-flash td { transition:background .6s; background:#fef9c3; }
-    .tile-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
-    .tile-grid .metric-card { min-height: 82px; }
-    .tile-grid .mc-value.tv-on { color:#15803d; } .tile-grid .mc-value.tv-off { color:#6b7280; }
-    .tile-grid .mc-value.tv-blue { color:#1d4ed8; } .tile-grid .mc-value.tv-small { font-size:16px; }
-    .tile-cfg-btn { font-size:11px; font-weight:600; color:#2563eb; background:#fff; border:1px solid #2563eb; border-radius:6px; padding:3px 9px; cursor:pointer; text-transform:none; letter-spacing:0; }
-    .tile-cfg-btn:hover { background:#eff6ff; }
-    .tile-editor { margin-top:12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:14px; }
-    .tile-edit-table { width:100%; border-collapse:collapse; font-size:12px; }
-    .tile-edit-table th { text-align:left; font-size:10px; text-transform:uppercase; color:#9ca3af; padding:4px; }
-    .tile-edit-table td { padding:3px 4px; }
-    .tile-edit-table input, .tile-edit-table select { width:100%; padding:5px 7px; border:1px solid #ccc; border-radius:5px; font-size:12px; box-sizing:border-box; }
-    .tile-edit-table td:nth-child(1) { color:#9ca3af; width:20px; } .tile-edit-table td:nth-child(4) { width:70px; }
-    .tile-edit-table td:nth-child(5) { width:86px; white-space:nowrap; }
-    .tile-edit-table button { font-size:11px; padding:3px 7px; border:1px solid #d1d5db; background:#fff; border-radius:4px; cursor:pointer; }
-    .signals-link { display:inline-block; margin:6px 0 4px; font-size:12px; font-weight:600; color:#2563eb; text-decoration:none; }
-  </style>
 </head>
 <body>
 
@@ -49,11 +12,8 @@
   <img src="/shrdc_logo.png" alt="SHRDC">
   <div class="topnav-links">
     <a href="/"         class="nav-link active">Dashboard</a>
-    <a href="/kpi"      class="nav-link">KPI</a>
-    <a href="/signals"  class="nav-link">Signal Status</a>
-    <a href="/iot"      class="nav-link">Network Configuration</a>
-    <a href="/modbus"   class="nav-link">PLC Configuration</a>
-    <a href="/tagoio"   class="nav-link">TagoIO</a>
+    <a href="/iot"      class="nav-link">IoT Config</a>
+    <a href="/network" class="nav-link">Network Config</a>
     <a href="/sdcard"   class="nav-link">SD Card</a>
     <a href="/telegram" class="nav-link">Telegram</a>
   </div>
@@ -78,18 +38,40 @@
   <div class="top-info-row">
     <span class="info-chip"><b>IP:</b> <span id="ipAddr">?</span></span>
     <span class="info-chip"><b>Network:</b> <span id="networkType">?</span></span>
-    <span id="machineStateBadge" class="mb-badge unknown">&#9679; UNKNOWN</span>
+    <span id="machineStateBadge" class="unknown">&#9679; UNKNOWN</span>
   </div>
 
   <!-- Metrics + Health -->
   <div class="dash-body">
     <div class="metrics-panel">
-      <div class="panel-section-label" style="display:flex;justify-content:space-between;align-items:center;">
-        <span>Process Metrics</span>
-        <a class="tile-cfg-btn" href="/kpi#cards" style="text-decoration:none;" title="Choose the cards on the KPI page">&#9881; Configure</a>
+      <div class="panel-section-label">Process Metrics</div>
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <span class="mc-label">Runtime</span>
+          <span class="mc-value green" id="metRuntime">00:00:00</span>
+          <span class="mc-sub">Total RUNNING time</span>
+        </div>
+        <div class="metric-card">
+          <span class="mc-label">Downtime</span>
+          <span class="mc-value red" id="metDowntime">00:00:00</span>
+          <span class="mc-sub">Total STOPPED time</span>
+        </div>
+        <div class="metric-card">
+          <span class="mc-label">Cycle Time</span>
+          <span class="mc-value amber" id="metCycle">--</span>
+          <span class="mc-sub">Last DI4&#x2192;DI6 cycle</span>
+        </div>
+        <div class="metric-card">
+          <span class="mc-label">Rejects</span>
+          <span class="mc-value red" id="metRejects">0</span>
+          <span class="mc-sub">Metal detections</span>
+        </div>
+        <div class="metric-card" style="grid-column:span 2;">
+          <span class="mc-label">Efficiency</span>
+          <span class="mc-value" id="metEfficiency">--</span>
+          <span class="mc-sub" id="metEffSub">Runtime / (Runtime + Downtime)</span>
+        </div>
       </div>
-      <div class="metrics-grid tile-grid" id="tileGrid"></div>
-
     </div>
 
     <div class="health-panel">
@@ -98,28 +80,44 @@
         <div class="metric-card">
           <span class="mc-label">Internal Temp</span>
           <span class="mc-value" id="hpTemp">--</span>
+          <span class="mc-sub">Chip temperature</span>
         </div>
         <div class="metric-card">
           <span class="mc-label">Free Heap</span>
           <span class="mc-value" id="hpHeap">--</span>
+          <span class="mc-sub">Available RAM</span>
         </div>
         <div class="metric-card">
           <span class="mc-label">WiFi RSSI</span>
           <span class="mc-value" id="hpRssi">--</span>
+          <span class="mc-sub">Signal strength</span>
         </div>
         <div class="metric-card">
           <span class="mc-label">CPU Freq</span>
           <span class="mc-value" id="hpCpu">--</span>
+          <span class="mc-sub">Clock speed</span>
         </div>
         <div class="metric-card" style="grid-column:span 2;">
           <span class="mc-label">Uptime</span>
           <span class="mc-value green" id="hpUptime">--</span>
+          <span class="mc-sub">Time since last boot</span>
         </div>
       </div>
     </div>
   </div>
 
-  <a class="signals-link" href="/signals">&#8594; Digital I/O and PLC signal status: <u>Signal Status</u> page</a>
+  <!-- Digital I/O (no LED circles) -->
+  <div class="section-title" style="margin-top:4px;">Digital I/O</div>
+  <div class="io-wrapper">
+    <div class="io-box">
+      <h2>Digital Inputs</h2>
+      <div id="diItems"></div>
+    </div>
+    <div class="io-box">
+      <h2>Digital Outputs</h2>
+      <div id="doItems"></div>
+    </div>
+  </div>
 
   <!-- DO Logic Rules -->
   <div class="section-title" style="margin-top:22px;">
@@ -182,7 +180,7 @@
     DI Trigger Counters
     <div style="display:flex;gap:6px;">
       <button class="btn-reset-all" onclick="resetTarget('all')">Reset All Counters</button>
-      <button class="btn-reset-all" onclick="resetTarget('runtime')" style="background:#d97706;">Reset Time Metrics</button>
+      <button class="btn-reset-all" onclick="resetTarget('runtime')" style="background:#d97706;">Reset Runtime</button>
     </div>
   </div>
   <table class="mon-table">
@@ -208,7 +206,6 @@
           <label>Value A</label>
           <select id="calcA" onchange="toggleCustom('calcA','calcACustom')">
             <option value="runtime">Runtime (s)</option>
-            <option value="idle">Idle Time (s)</option>
             <option value="downtime">Downtime (s)</option>
             <option value="rejects">Rejects</option>
             <option value="cycle">Cycle Time (s)</option>
@@ -229,7 +226,6 @@
           <label>Value B</label>
           <select id="calcB" onchange="toggleCustom('calcB','calcBCustom')">
             <option value="runtime">Runtime (s)</option>
-            <option value="idle">Idle Time (s)</option>
             <option value="downtime">Downtime (s)</option>
             <option value="rejects">Rejects</option>
             <option value="cycle">Cycle Time (s)</option>
@@ -245,6 +241,29 @@
       </div>
     </div>
 
+    <div class="calc-col">
+      <div class="section-title">
+        Custom Efficiency Formula
+        <span class="formula-active-badge" id="formulaActiveBadge">&#9679; Active</span>
+      </div>
+      <div class="formula-box">
+        <div class="formula-input-row">
+          <div class="formula-input-wrap">
+            <input type="text" id="formulaInput"
+                   placeholder="e.g. Runtime[s] / (Runtime[s] + Downtime[s]) * 100"
+                   autocomplete="off" spellcheck="false">
+            <div class="ac-dropdown" id="acDropdown"></div>
+          </div>
+        </div>
+        <div class="formula-btn-row">
+          <button class="btn-save-formula"  onclick="saveFormula()">Save Formula</button>
+          <button class="btn-clear-formula" onclick="clearFormula()">Use Default</button>
+        </div>
+        <div class="formula-status"  id="formulaStatus"></div>
+        <div class="formula-preview" id="formulaPreview"></div>
+        <p class="formula-hint">Result shown with <b>%</b> &mdash; include <b>*100</b> for 0&ndash;1 ratios. Supports <code>+ - * / ( )</code></p>
+      </div>
+    </div>
   </div>
 
   <div class="site-footer">&copy; SHRDC. All rights reserved.</div>
@@ -255,6 +274,26 @@
 const DEFAULT_LABELS = ['Emergency','Start Seq.','Reset Seq.','Pos Start','Pos Middle','Pos End','Metal Detect','Spare'];
 function getDiLabel(i) { return localStorage.getItem('diLabel_'+i) || DEFAULT_LABELS[i]; }
 function setDiLabel(i, v) { localStorage.setItem('diLabel_'+i, v || DEFAULT_LABELS[i]); }
+
+// ── Build I/O rows (no LEDs on DI) ───────────────────────────────
+(function buildIO() {
+  const diDiv = document.getElementById('diItems');
+  const doDiv = document.getElementById('doItems');
+  for (let i = 0; i < 8; i++) {
+    diDiv.innerHTML +=
+      '<div class="io-item">' +
+        '<span class="io-ch">DI'+(i+1)+'</span>' +
+        '<span class="di-status off" id="di'+i+'">OFF</span>' +
+      '</div>';
+    doDiv.innerHTML +=
+      '<div class="io-item">' +
+        '<span class="io-ch">DO'+(i+1)+'</span>' +
+        '<span class="do-status off" id="do'+i+'">OFF</span>' +
+        '<span class="do-rule-badge rule-on" id="doRuleBadge'+i+'" style="display:none;">Rule</span>' +
+        '<button onclick="toggle('+i+')" style="margin-left:4px;font-size:11px;padding:2px 8px;">Toggle</button>' +
+      '</div>';
+  }
+})();
 
 // ── Build counter table rows ──────────────────────────────────────
 (function buildTable() {
@@ -314,12 +353,7 @@ setInterval(updateClock,1000); updateClock();
 function updateMachineState(state) {
   const b=document.getElementById('machineStateBadge');
   b.textContent='Machine: '+state;
-  // Use the badge classes defined in this page's CSS.
-  b.className='mb-badge '+(
-    state==='RUNNING' ? 'connected' :
-    state==='IDLE' ? 'idle' :
-    state==='STOPPED' ? 'disconnected' : 'unknown'
-  );
+  b.className=state==='RUNNING'?'running':state==='STOPPED'?'stopped':'unknown';
 }
 
 // ── Status fetch ──────────────────────────────────────────────────
@@ -327,10 +361,14 @@ async function fetchStatus() {
   try {
     const d=await(await fetch('/status')).json();
     d.inputs.forEach((v,i)=>{
-      const t=document.getElementById('tbldi'+i);
-      if(t){ t.textContent=v?'ON':'OFF'; t.className=v?'di-status on':'di-status off'; }
+      const b=document.getElementById('di'+i), t=document.getElementById('tbldi'+i);
+      b.textContent=v?'ON':'OFF'; b.className=v?'di-status on':'di-status off';
+      t.textContent=v?'ON':'OFF'; t.className=v?'di-status on':'di-status off';
     });
-    latestStatus=d;
+    d.outputs.forEach((v,i)=>{
+      const el=document.getElementById('do'+i);
+      el.textContent=v?'ON':'OFF'; el.className=v?'do-status on':'do-status off';
+    });
     document.getElementById('ipAddr').textContent=d.ip;
     document.getElementById('networkType').textContent=d.network;
     if(d.machineState) updateMachineState(d.machineState);
@@ -501,14 +539,117 @@ async function saveRule() {
 // ══════════════════════════════════════════
 // FORMULA ENGINE
 // ══════════════════════════════════════════
-let latestMetrics=null;
+let availableVars=[], latestMetrics=null;
+
+async function loadVariables() {
+  try { const d=await(await fetch('/variables.json')).json(); availableVars=d.variables||[]; loadSavedFormula(); } catch(e){}
+}
+
+function getVarValues(m) {
+  const map={};
+  availableVars.forEach(v=>{
+    switch(v.key){
+      case 'Runtime[s]':map[v.key]=m.runtime/1000;break;
+      case 'Downtime[s]':map[v.key]=m.downtime/1000;break;
+      case 'Last Cycle[s]':map[v.key]=m.cycleTime/1000;break;
+      case 'Rejects':map[v.key]=m.rejects;break;
+      case 'Pos Start[s]':map[v.key]=(m.onTimes[3]||0)/1000;break;
+      case 'Pos Middle[s]':map[v.key]=(m.onTimes[4]||0)/1000;break;
+      case 'Pos End[s]':map[v.key]=(m.onTimes[5]||0)/1000;break;
+      case 'Metal Detect[s]':map[v.key]=(m.onTimes[6]||0)/1000;break;
+      case 'Emergency Count':map[v.key]=m.triggers[0]||0;break;
+      case 'Start Seq Count':map[v.key]=m.triggers[1]||0;break;
+      case 'Reset Seq Count':map[v.key]=m.triggers[2]||0;break;
+      case 'Pos Start Count':map[v.key]=m.triggers[3]||0;break;
+      case 'Pos Middle Count':map[v.key]=m.triggers[4]||0;break;
+      case 'Pos End Count':map[v.key]=m.triggers[5]||0;break;
+      default:map[v.key]=0;
+    }
+  });
+  return map;
+}
+
+function evaluateFormula(formula,metrics) {
+  const vals=getVarValues(metrics); let expr=formula;
+  Object.keys(vals).sort((a,b)=>b.length-a.length).forEach(k=>{expr=expr.split(k).join(String(vals[k]));});
+  if(!/^[\d+\-*\/().\s]+$/.test(expr)) throw new Error('Unknown variable');
+  const r=Function('"use strict";return('+expr+')')();
+  if(!isFinite(r)) throw new Error('Not finite'); return r;
+}
+
+function computeEfficiency(m) {
+  const f=localStorage.getItem('customEffFormula');
+  if(f){try{return{value:evaluateFormula(f,m).toFixed(1),custom:true};}catch(e){}}
+  const t=m.runtime+m.downtime; if(t>0) return{value:((m.runtime/t)*100).toFixed(1),custom:false}; return null;
+}
+
+function updateFormulaPreview() {
+  const f=document.getElementById('formulaInput').value.trim(), p=document.getElementById('formulaPreview');
+  if(!f||!latestMetrics){p.textContent='';return;}
+  try{const r=evaluateFormula(f,latestMetrics);p.textContent='Live preview: '+r.toFixed(2)+'%';p.style.color='#16a34a';}
+  catch(e){p.textContent='Preview error: '+e.message;p.style.color='#dc2626';}
+}
+
+function saveFormula() {
+  const f=document.getElementById('formulaInput').value.trim(),s=document.getElementById('formulaStatus');
+  if(!f){s.textContent='Enter a formula first.';s.className='formula-status err';return;}
+  if(latestMetrics){try{const r=evaluateFormula(f,latestMetrics);localStorage.setItem('customEffFormula',f);s.textContent='Saved. Result: '+r.toFixed(2)+'%';s.className='formula-status ok';document.getElementById('formulaActiveBadge').style.display='inline';}catch(e){s.textContent='Error: '+e.message;s.className='formula-status err';}}
+  else{localStorage.setItem('customEffFormula',f);s.textContent='Saved.';s.className='formula-status ok';document.getElementById('formulaActiveBadge').style.display='inline';}
+}
+
+function clearFormula() {
+  localStorage.removeItem('customEffFormula');
+  document.getElementById('formulaInput').value='';
+  document.getElementById('formulaStatus').textContent='Reverted to default.';
+  document.getElementById('formulaStatus').className='formula-status ok';
+  document.getElementById('formulaPreview').textContent='';
+  document.getElementById('formulaActiveBadge').style.display='none';
+}
+
+function loadSavedFormula() {
+  const s=localStorage.getItem('customEffFormula');
+  if(s){document.getElementById('formulaInput').value=s;document.getElementById('formulaActiveBadge').style.display='inline';}
+}
+
+(function(){
+  const inp=document.getElementById('formulaInput'),drop=document.getElementById('acDropdown');
+  inp.addEventListener('input',function(){
+    updateFormulaPreview();
+    const val=this.value,pos=this.selectionStart;
+    let start=pos; while(start>0&&!/[+\-*\/()]/.test(val[start-1]))start--;
+    const raw=val.slice(start,pos),token=raw.trimStart(),tokenStart=start+(raw.length-token.length);
+    if(token.length<1){drop.style.display='none';return;}
+    const matches=availableVars.filter(v=>v.key.toLowerCase().includes(token.toLowerCase())&&v.key.toLowerCase()!==token.toLowerCase());
+    if(!matches.length){drop.style.display='none';return;}
+    drop.innerHTML=matches.map(v=>'<div class="ac-item" data-key="'+v.key+'" data-ts="'+tokenStart+'" data-te="'+pos+'"><span class="ac-item-key">'+v.key+'</span></div>').join('');
+    drop.style.display='block';
+    drop.querySelectorAll('.ac-item').forEach(function(item){
+      item.addEventListener('mousedown',function(e){
+        e.preventDefault();
+        const key=this.dataset.key,ts=parseInt(this.dataset.ts),te=parseInt(this.dataset.te);
+        inp.value=val.slice(0,ts)+key+val.slice(te);drop.style.display='none';inp.focus();
+        inp.setSelectionRange(ts+key.length,ts+key.length);updateFormulaPreview();
+      });
+    });
+  });
+  inp.addEventListener('blur',function(){setTimeout(()=>{drop.style.display='none';},200);});
+})();
 
 // ── Metrics ───────────────────────────────────────────────────────
 async function fetchMetrics() {
   try {
     const m=await(await fetch('/getMetrics')).json(); latestMetrics=m;
     for(let i=0;i<8;i++){document.getElementById('cnt'+i).textContent=m.triggers[i];document.getElementById('ton'+i).textContent=fmtMs(m.onTimes[i]);}
-    renderTiles();
+    document.getElementById('metRuntime').textContent=fmtMs(m.runtime);
+    document.getElementById('metDowntime').textContent=fmtMs(m.downtime);
+    document.getElementById('metRejects').textContent=m.rejects;
+    document.getElementById('metCycle').textContent=m.cycleTime>0?(m.cycleTime/1000).toFixed(2)+' s':'--';
+    const effObj=computeEfficiency(m),effEl=document.getElementById('metEfficiency'),subEl=document.getElementById('metEffSub');
+    if(effObj){const n=parseFloat(effObj.value);effEl.textContent=effObj.value+'%';effEl.className='mc-value '+(n>=80?'green':n>=50?'amber':'red');subEl.textContent=effObj.custom?'Custom formula':'Runtime / (Runtime + Downtime)';}
+    else{effEl.textContent='--';effEl.className='mc-value';subEl.textContent='Runtime / (Runtime + Downtime)';}
+    const effForSD=(effObj&&effObj.custom)?effObj.value:'-1';
+    fetch('/setCustomEff',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'eff='+encodeURIComponent(effForSD)}).catch(()=>{});
+    updateFormulaPreview();
   } catch(e){console.error(e);}
 }
 
@@ -520,7 +661,7 @@ async function resetTarget(target) {
 
 // ── Calculator ─────────────────────────────────────────────────────
 function toggleCustom(selId,inputId){document.getElementById(inputId).style.display=document.getElementById(selId).value==='custom'?'inline-block':'none';}
-function getMetricValue(key,customId){if(!latestMetrics)return 0;switch(key){case 'runtime':return latestMetrics.runtime/1000;case 'idle':return (latestMetrics.idle||0)/1000;case 'downtime':return latestMetrics.downtime/1000;case 'rejects':return latestMetrics.rejects;case 'cycle':return latestMetrics.cycleTime/1000;case 'custom':return parseFloat(document.getElementById(customId).value)||0;default:return 0;}}
+function getMetricValue(key,customId){if(!latestMetrics)return 0;switch(key){case 'runtime':return latestMetrics.runtime/1000;case 'downtime':return latestMetrics.downtime/1000;case 'rejects':return latestMetrics.rejects;case 'cycle':return latestMetrics.cycleTime/1000;case 'custom':return parseFloat(document.getElementById(customId).value)||0;default:return 0;}}
 function doCalc(){const a=getMetricValue(document.getElementById('calcA').value,'calcACustom'),b=getMetricValue(document.getElementById('calcB').value,'calcBCustom'),op=document.getElementById('calcOp').value;let r;if(op==='add')r=a+b;else if(op==='sub')r=a-b;else if(op==='mul')r=a*b;else r=b!==0?a/b:'DIV/0';document.getElementById('calcResult').textContent=typeof r==='number'?r.toFixed(4):r;}
 
 // ── Init ──────────────────────────────────────────────────────────
@@ -530,99 +671,10 @@ async function fetchStatusGuarded(){if(_fetchingStatus)return;_fetchingStatus=tr
 async function fetchMetricsGuarded(){if(_fetchingMetrics)return;_fetchingMetrics=true;try{await fetchMetrics();}finally{_fetchingMetrics=false;}}
 async function fetchHealthGuarded(){if(_fetchingHealth)return;_fetchingHealth=true;try{await fetchHealth();}finally{_fetchingHealth=false;}}
 
-// ══════════════════════════════════════════
-// PROCESS METRICS CARDS (configurable, saved on the board in /tiles.json)
-// ══════════════════════════════════════════
-const MAX_TILES = 10;
-let tiles = null, latestStatus = null, tileRegs = [], tileSiemens = {}, kpiRoles = {}, tileNeedsRegs = false;
-const DEFAULT_TILES = [
-  {name:'Runtime',    src:'kpi:runtime'}, {name:'Idle Time', src:'kpi:idle'}, {name:'Downtime', src:'kpi:downtime'}, {name:'Cycle Time', src:'kpi:cycle'},
-  {name:'Good Parts',src:'kpi:good'}, {name:'Rejects',src:'kpi:rejects'}, {name:'Availability',src:'kpi:availability'}, {name:'Performance',src:'kpi:performance'}, {name:'Quality',src:'kpi:quality'}, {name:'OEE',src:'kpi:oee'}];
-const STATION_TILES = [
-  {name:'Machine',    src:'kpi:machine'}, {name:'Runtime', src:'kpi:runtime'}, {name:'Idle Time', src:'kpi:idle'}, {name:'Downtime', src:'kpi:downtime'},
-  {name:'Availability',src:'kpi:availability'}, {name:'Performance',src:'kpi:performance'}, {name:'Quality',src:'kpi:quality'}, {name:'OEE',src:'kpi:oee'}, {name:'Cycle Time', src:'kpi:cycle'}, {name:'Good Parts',src:'kpi:good'}, {name:'Rejects', src:'kpi:rejects'},
-  {name:'Analog input 1', src:'mb:AnalogIn1'}, {name:'Analog input 2', src:'mb:AnalogIn2'},
-  {name:'E-stop', src:'mb:ES0'}, {name:'Mode', src:'mb:MODE_AUTO_MAN'}];
-const KPI_SRC = [['kpi:machine','Machine state (RUNNING / IDLE / STOPPED)'],['kpi:runtime','Runtime'],['kpi:idle','Idle Time'],['kpi:downtime','Downtime'],
-  ['kpi:cycle','Last cycle time'],['kpi:parts','Parts (completed cycles)'],['kpi:good','Good parts'],['kpi:rejects','Rejects'],['kpi:availability','Availability'],['kpi:performance','Performance'],['kpi:quality','Quality'],['kpi:oee','OEE']];
-
-function kpiName(x){ return !x||!x.src ? '' : (x.src.startsWith('mb:')?x.src.slice(3):x.src.toUpperCase())+(x.on?'':' OFF'); }
-// value + colour class for one card
-function tileValue(t){
-  const m=latestMetrics, src=t.src||'';
-  const unit=t.unit?(' '+t.unit):'';
-  if(src.startsWith('kpi:')){
-    if(src==='kpi:machine'){ const st=latestStatus&&latestStatus.machineState||'--'; return [st, st==='RUNNING'?'green':st==='STOPPED'?'red':'']; }
-    if(!m) return ['--',''];
-    if(src==='kpi:runtime') return [fmtMs(m.runtime),'green'];
-    if(src==='kpi:idle') return [fmtMs(m.idle||0),'amber'];
-    if(src==='kpi:downtime') return [fmtMs(m.downtime),'red'];
-    if(src==='kpi:cycle') return [m.cycleTime>0?(m.cycleTime/1000).toFixed(2)+' s':'--','amber'];
-    if(src==='kpi:rejects') return [String(m.rejects),'red'];
-    if(src==='kpi:parts') return [String(m.parts??0),'tv-blue'];
-    if(src==='kpi:good') return [String(m.good??0),'green'];
-    if(src==='kpi:availability'||src==='kpi:performance'||src==='kpi:quality'||src==='kpi:oee'||src==='kpi:eff'){ const key=src==='kpi:eff'?'oee':src.slice(4); const v=m[key]; if(v===null||v===undefined||!Number.isFinite(Number(v))) return ['--','tv-off']; const n=Number(v); return [n.toFixed(1)+'%',n>=80?'green':n>=50?'amber':'red']; }
-  }
-  if(src.startsWith('s7:')){ const v=tileSiemens[src.slice(3)]; return v===undefined?['--','tv-off']:[v?'ON':'OFF',v?'tv-on':'tv-off']; }
-  if(src.startsWith('mb:')||src.startsWith('mbfor:')){
-    const name=src.slice(src.indexOf(':')+1), r=tileRegs.find(x=>x.name===name);
-    if(!r) return ['not found','tv-off tv-small'];
-    if(!r.en||!r.ok||r.val===null||r.val===undefined) return ['--','tv-off'];
-    const bit=(r.fc===1||r.fc===2);
-    if(src.startsWith('mbfor:')) return [bit?(fmtSince(r.since)||'--'):'--','tv-blue tv-small'];
-    if(bit) return [r.val?(r.on||'ON'):(r.off||'OFF'), r.val?'tv-on':'tv-off'];
-    const v=parseFloat(r.val); return [((r.dt===0||r.dt===1)?String(Math.round(v)):v.toPrecision(6).replace(/\.?0+$/,''))+unit,'tv-blue'];
-  }
-  if(src.startsWith('di:')){ const n=+src.slice(3)-1, v=latestStatus&&latestStatus.inputs?latestStatus.inputs[n]:null; return v===null||v===undefined?['--','']:[v?'ON':'OFF', v?'tv-on':'tv-off']; }
-  if(src.startsWith('do:')){ const n=+src.slice(3)-1, v=latestStatus&&latestStatus.outputs?latestStatus.outputs[n]:null; return v===null||v===undefined?['--','']:[v?'ON':'OFF', v?'tv-on':'tv-off']; }
-  if(src.startsWith('dicnt:')){ const n=+src.slice(6)-1; return m?[String(m.triggers[n]||0),'tv-blue']:['--','']; }
-  if(src.startsWith('diton:')){ const n=+src.slice(6)-1; return m?[fmtMs(m.onTimes[n]||0),'tv-blue']:['--','']; }
-  return ['--',''];
-}
-function fmtSince(s){
-  if(s===undefined||s===null||s<0) return '';
-  if(s<60) return s+'s';
-  const mm=Math.floor(s/60); if(mm<60) return mm+'m '+String(s%60).padStart(2,'0')+'s';
-  const h=Math.floor(mm/60); if(h<24) return h+'h '+String(mm%60).padStart(2,'0')+'m';
-  return Math.floor(h/24)+'d '+(h%24)+'h';
-}
-let tileSig='';
-function renderTiles(){
-  const list=tiles||DEFAULT_TILES, g=document.getElementById('tileGrid'); if(!g) return;
-  const sig=JSON.stringify(list);
-  if(sig!==tileSig){
-    tileSig=sig;
-    g.innerHTML=list.length ? list.map((t,i)=>'<div class="metric-card"><span class="mc-label">'+escHtml(t.name||'')+'</span>'+
-      '<span class="mc-value" id="tileV'+i+'">--</span></div>').join('')
-      : '<div style="color:#9ca3af;font-size:13px;padding:14px;">No metrics chosen &mdash; click &#9881; Configure.</div>';
-  }
-  list.forEach((t,i)=>{
-    const [v,cls]=tileValue(t), ve=document.getElementById('tileV'+i);
-    if(ve){ ve.textContent=v; ve.className='mc-value '+(cls||''); }
-  });
-}
-async function loadTiles(){
-  try{ const d=await (await fetch('/getTiles')).json(); tiles=Array.isArray(d)?d:null; if(tiles) tiles.forEach(t=>{if(t.src==='kpi:eff'){t.src='kpi:oee';t.name='OEE';}}); }catch(e){ tiles=null; }
-  tileNeedsRegs=(tiles||DEFAULT_TILES).some(t=>(t.src||'').startsWith('mb'));
-  renderTiles();
-}
-async function loadTileData(){
-  try{
-    if(tileNeedsRegs) tileRegs=await (await fetch('/getRS485Regs')).json();
-    if((tiles||DEFAULT_TILES).some(t=>(t.src||'').startsWith('s7:'))){ const sj=await (await fetch('/getSiemens')).json(); tileSiemens=sj.connected?sj.tags:{}; }
-    renderTiles();
-  }catch(e){}
-}
-async function loadKpiRoles(){ try{ kpiRoles=(await (await fetch('/getKpi')).json()).roles||{}; renderTiles(); }catch(e){} }
-
-loadTiles(); loadKpiRoles();
-setInterval(()=>{if(document.visibilityState!=='hidden')loadTileData();}, 1000);
-setInterval(()=>{if(document.visibilityState!=='hidden')loadKpiRoles();}, 10000);
-
 setInterval(()=>{if(document.visibilityState!=='hidden')fetchStatusGuarded();},500);
 setInterval(()=>{if(document.visibilityState!=='hidden')fetchMetricsGuarded();},1000);
 setInterval(()=>{if(document.visibilityState!=='hidden')fetchHealthGuarded();},2000);
-fetchStatusGuarded(); fetchMetricsGuarded(); fetchHealthGuarded(); loadRules();
+fetchStatusGuarded(); fetchMetricsGuarded(); fetchHealthGuarded(); loadVariables(); loadRules();
 </script>
 </body>
 </html>

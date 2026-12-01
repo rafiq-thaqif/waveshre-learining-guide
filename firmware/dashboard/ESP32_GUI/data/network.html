@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Network Configuration</title>
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    .net-wrap{max-width:1000px;text-align:left}
+    .net-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+    .net-panel{min-width:0}
+    .net-panel p,.net-panel label{font-size:13px;line-height:1.6;color:#555}
+    .net-panel dl{display:grid;grid-template-columns:minmax(100px,1fr) minmax(100px,1fr);gap:10px;font-size:13px;margin:14px 0}
+    .net-panel dt{color:#555}.net-panel dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+    .net-field{display:block;margin:14px 0}
+    .net-field input{display:block;width:100%;margin-top:5px;padding:9px;border:1px solid #ccc;border-radius:5px;font-size:14px;background:white}
+    .net-actions{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+    .net-secondary{background:white;color:#333;border:1px solid #ccc;border-radius:5px;padding:8px 10px;cursor:pointer}
+    .net-panel button:disabled{opacity:.5;cursor:not-allowed}
+    .net-notice{background:#eaf1fb;border:1px solid #cbdaf0;padding:12px 14px;border-radius:6px;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+    .net-msg{min-height:25px;margin:10px 0;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+    .net-msg.error{color:#b91c1c}.net-msg.ok{color:#166534}
+    @media(max-width:760px){.net-grid{grid-template-columns:1fr;gap:12px}}
+  </style>
+</head>
+<body>
+<nav class="topnav">
+  <img src="/shrdc_logo.png" alt="SHRDC">
+  <div class="topnav-links">
+    <a href="/" class="nav-link">Dashboard</a>
+    <a href="/iot" class="nav-link">IoT Config</a>
+    <a href="/network" class="nav-link active">Network Config</a>
+    <a href="/sdcard" class="nav-link">SD Card</a>
+    <a href="/telegram" class="nav-link">Telegram</a>
+  </div>
+  <img src="/msf_logo.png" alt="MSF">
+  <div class="topnav-right"><a href="/logout" class="btn-logout">Logout</a></div>
+</nav>
+<main class="container-wide net-wrap">
+  <h1>Network Configuration</h1>
+  <p style="font-size:14px;color:#555;line-height:1.6">Connect your toolkit dashboard to Wi-Fi without changing its fixed Ethernet recovery address.</p>
+  <div class="net-grid">
+    <section class="net-panel">
+      <div class="iot-col-title">Ethernet</div>
+      <div class="mqtt-broker-section">
+        <h3>Fixed connection</h3>
+        <dl><dt>Link status</dt><dd id="ethStatus">Checking…</dd><dt>Static IP</dt><dd>192.168.4.178</dd><dt>Subnet mask</dt><dd>255.255.254.0</dd><dt>Gateway</dt><dd>None</dd></dl>
+        <p>This address is fixed for initial setup and recovery. The temporary laptop IP helper is enabled only through the learning guide over USB, on an isolated direct cable.</p>
+        <p><a href="http://192.168.4.178/" target="_blank" rel="noopener noreferrer">Open Ethernet dashboard ↗</a></p>
+      </div>
+      <div class="net-notice">Keep Ethernet connected while changing Wi-Fi settings. Avoid overlapping Wi-Fi and Ethernet subnets (192.168.4.0/23). The Wi-Fi network must allow communication between your laptop and the board.</div>
+    </section>
+    <section class="net-panel">
+      <div class="iot-col-title">Wi-Fi Configuration</div>
+      <div class="mqtt-broker-section">
+        <h3>Connection status</h3>
+        <dl><dt>Wi-Fi status</dt><dd id="wifiStatus">Checking…</dd><dt>Connected SSID</dt><dd id="connectedSsid">—</dd><dt>Assigned IP</dt><dd id="wifiIp">—</dd><dt>Signal strength</dt><dd id="wifiRssi">—</dd><dt>Settings source</dt><dd id="source">—</dd></dl>
+        <p><a id="wifiLink" hidden target="_blank" rel="noopener noreferrer">Open Wi-Fi dashboard ↗</a></p>
+      </div>
+      <div class="mqtt-broker-section">
+        <h3>Join a 2.4 GHz Wi-Fi network</h3>
+        <form id="wifiForm">
+          <label class="net-field">Network name (SSID)<input id="ssid" required maxlength="32" autocomplete="off" spellcheck="false"></label>
+          <label class="net-field">Wi-Fi password<input id="password" type="password" maxlength="63" autocomplete="new-password"></label>
+          <label><input id="openNetwork" type="checkbox"> Open network (no password)</label>
+          <p>For the same saved network, leave the password blank to retain it. For a new secured network, enter its password. Your stored password is never displayed.</p>
+          <div class="net-actions"><button class="btn-add-reg" id="save" type="submit" disabled>Save &amp; Connect</button><button class="net-secondary" id="restore" type="button" disabled>Restore USB Wi-Fi defaults</button></div>
+        </form>
+        <div class="net-msg" id="message" role="status" aria-live="polite"></div>
+        <p>Changes are saved on the board. If the new connection fails for 60 seconds while the board remains powered, it attempts to restore the previous settings. Use the Ethernet address or USB setup to recover if necessary. Restore USB defaults disconnects Wi-Fi if USB setup did not include a network.</p>
+      </div>
+    </section>
+  </div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+let state=null, busy=false, first=true, refreshing=false;
+const bytes=s=>new TextEncoder().encode(s).length;
+function msg(text,kind=''){ $('message').textContent=text;$('message').className='net-msg '+kind; }
+function controls(){const disabled=busy||!state||state.changing;$('save').disabled=disabled;$('restore').disabled=disabled;$('password').disabled=$('openNetwork').checked;}
+function ipv4(s){return typeof s==='string' && s.split('.').length===4 && s.split('.').every(v=>/^\d{1,3}$/.test(v)&&Number(v)<=255) && s!=='0.0.0.0';}
+async function request(path,options){const r=await fetch(path,{cache:'no-store',...options});if(r.redirected){location.assign('/login');throw Error('Please sign in again.');}if(!r.ok)throw Error(await r.text());return r;}
+async function refresh(){if(refreshing||busy)return;refreshing=true;try{
+ const before=state;state=await (await request('/getWifiConfig')).json();
+ $('ethStatus').textContent=state.ethernet?'Connected':'Not connected';
+ $('wifiStatus').textContent=state.changing?'Connecting / checking…':state.connected?'Connected':'Not connected';
+ $('connectedSsid').textContent=state.connectedSsid||'—';$('wifiIp').textContent=state.ip||'—';$('wifiRssi').textContent=state.connected?state.rssi+' dBm':'—';$('source').textContent=state.credentialSource||'—';
+ const link=$('wifiLink');link.hidden=!(state.connected&&ipv4(state.ip));if(!link.hidden)link.href='http://'+state.ip+'/';else link.removeAttribute('href');
+ if(first||(before&&before.changing&&!state.changing)){$('ssid').value=state.ssid||'';$('openNetwork').checked=!!state.ssid&&!state.hasPassword;first=false;}
+ if(before&&before.changing&&!state.changing)msg(state.connected?'Wi-Fi connected to '+state.connectedSsid+'. Verify the assigned address above.':'Wi-Fi not connected. Check credentials or use USB recovery.',state.connected?'ok':'error');
+ }catch(e){state=null;msg('Could not read network status. Reopen the dashboard via Ethernet if the Wi-Fi address changed.','error');}finally{refreshing=false;controls();}}
+async function submit(payload){busy=true;controls();try{const r=await request('/saveWifiConfig',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});msg(await r.text(),'ok');$('password').value='';if(state)state.changing=true;}catch(e){msg(e.message,'error');}finally{busy=false;controls();setTimeout(refresh,1200);}}
+$('openNetwork').addEventListener('change',controls);
+$('wifiForm').addEventListener('submit',e=>{e.preventDefault();if(busy||!state||state.changing)return;const ssid=$('ssid').value,password=$('password').value,openNetwork=$('openNetwork').checked;if(!ssid.trim()||bytes(ssid)>32){msg('SSID must be 1–32 UTF-8 bytes.','error');return;}if(!openNetwork&&password&&(bytes(password)<8||bytes(password)>63)){msg('Password must be 8–63 UTF-8 bytes.','error');return;}if(!openNetwork&&!password&&(ssid!==state.ssid||!state.hasPassword)){msg('Enter the password or explicitly select open network.','error');return;}submit({ssid,password:openNetwork?'':password,openNetwork});});
+$('restore').addEventListener('click',()=>{if(!busy&&state&&!state.changing&&confirm('Restore the Wi-Fi settings supplied over USB? This may disconnect Wi-Fi.'))submit({useFirmwareFallback:true});});
+refresh();setInterval(refresh,2500);
+</script>
+</body>
+</html>
