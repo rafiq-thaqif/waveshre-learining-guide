@@ -1,19 +1,63 @@
-# Public MQTT lesson: Node-RED + Aedes
+# MQTT & Node-RED
 
-This lesson follows slides 24-32 of the supplied integration guide. It replaces Arduino IDE with website flashing and USB configuration. The original MAIN_MQTT_ALL.txt was not supplied, so the sketch is a reconstruction of the documented command protocol, not the original Waveshare demo or a verified drop-in replacement. The board serves a read-only status dashboard rather than the original RTC/serial/control interface.
+This exercise connects the Waveshare Custom Dashboard to a local MQTT broker to monitor eight digital inputs and control eight digital outputs. It uses the Custom Dashboard firmware already installed through the learning guide; no additional firmware flash is required.
 
-1. Install a supported Node.js LTS (20 or newer for current Aedes) and Node-RED. Run `node-red -D uiHost=127.0.0.1` and open `http://localhost:1880`. In Manage palette > Install, install `node-red-contrib-aedes`.
-2. Import `aedes-example-flow.json` (or download the generated example from the guide). The example includes one Aedes broker on TCP 1883, CH1/CH2 ON/OFF Inject nodes, MQTT Out, MQTT In and Debug. If you already have a broker on that port, stop it or remove the extra Aedes node and reuse the existing Aedes broker. Do not run Mosquitto alongside Aedes on the same port.
-3. Use an isolated trusted lab network, limit inbound broker TCP traffic to the lab subnet and never forward the port to the internet. Configure a unique lab username and password in Aedes Security and the shared MQTT client configuration; use the same credentials in the website. Blank credentials are only for a temporary isolated test with no real loads. MQTT is unencrypted. Deploy. The MQTT nodes should connect to localhost:1883. No separate dashboard package is required.
-4. Run the GitHub Actions Build MQTT firmware workflow, then flash version 2.0.0 from the website in desktop Chrome/Edge with loads disconnected. Enter Wi-Fi SSID/password and the PC's LAN IPv4 (not localhost), broker port, client ID (default waveshare_esp32) and matching credentials. Send over USB. After reboot check status over USB and open the detected board IP dashboard.
-5. In Node-RED click the CH1 ON/OFF inject buttons, then CH2. Watch the board dashboard and Debug sidebar. Test the output polarity and all channels with field loads disconnected before attaching approved low-voltage indicators. The firmware uses logical 1=ON and maps to a physical LOW based on slide 10; verify against the hardware before relying on this mapping. Do not use for machinery or safety-rated control.
+## Requirements
 
-## MQTT contract
+- A Waveshare running the Custom Dashboard, reachable from the laptop over the same trusted local network.
+- Node.js LTS (20 or newer, as specified by this guide), Node-RED 3.0 or newer, and the `node-red-contrib-aedes` palette package.
+- Optional MQTT Explorer for inspecting messages.
+- The [Custom Dashboard MQTT flow with Aedes](custom-dashboard-mqtt-flow-with-aedes.json).
 
-- Board subscribes to `waveshare/control`; payload e.g. `{"data":{"CH1":1}}` or `{"data":{"CH1":0}}`. CH1 through CH8 are supported; integer 0 or 1 only. Do not retain commands; use a fresh broker with no retained control messages. One board per broker because the reference topics are fixed and shared. Aedes's connected count is the number of MQTT clients, not the number of I/O channels.
-- Board publishes `waveshare/status`. The reconstruction reports `{"online":true,"ioReady":true,"data":{"CH1":0,...,"DI1":0,...}}` every second and after commands; exact original status schema is unavailable. DI is mapped active-low per slide 10; CH reports the last successful expander write, not measured load feedback. Unknown CH state is null. Reports and commands are non-retained. The board attempts to turn outputs off on disconnect; this is not a guaranteed fail-safe.
-- The generated flow adjusts the port for both Aedes and MQTT client nodes. No passwords are embedded. Set matching credentials in Node-RED after import.
+## 1. Start Node-RED and Aedes
 
-## Build and validation
+Install Node-RED according to the Connectivity lesson, then start it:
 
-The v2 manifest points to a new binary filename to prevent accidentally flashing the previous Mosquitto-era build. The website enables flashing only when build-status reports v2.0.0 ready. The build uses ESP32 Arduino core 3.0.2, PubSubClient 2.8, ArduinoJson 6.21.5 and the board pin map from the existing STA drivers. Compilation and hardware tests are still required: serial configuration, MQTT login, CH1/CH2 and all other channels, DI polarity, web dashboard, broker disconnect and reconnection. The original company dashboard is not included.
+```sh
+node-red -D uiHost=127.0.0.1
+```
+
+Open `http://localhost:1880`. In **Manage palette → Install**, install `node-red-contrib-aedes`. Import `custom-dashboard-mqtt-flow-with-aedes.json` using **Menu → Import**. The flow contains an Aedes broker, eight output controls, input/output subscriptions and Debug nodes.
+
+Run `ipconfig` on Windows and find the IPv4 address of the adapter used for the exercise (not the default gateway). Open an MQTT In or Out node, edit its shared broker configuration and replace the example `192.168.1.100` with the laptop's actual LAN IPv4 address. Keep TCP port `1883`. The editor address stays `localhost:1880`; the MQTT broker address used by clients is the laptop's LAN IP.
+
+Confirm the Aedes broker uses TCP port 1883, memory persistence, no TLS and disabled authentication for compatibility with this firmware's MQTT client. Deploy and check that the MQTT In/Out nodes show connected. Do not start a second broker (such as Mosquitto) on the same port.
+
+## 2. Configure the Waveshare
+
+1. Open the Custom Dashboard and sign in. For Wi-Fi access, connect the laptop to the same local Wi-Fi network as the Waveshare; client isolation must not block communication.
+2. Open **IoT Configuration → MQTT Broker**. Select **Local Broker**, protocol **TCP**, the laptop's LAN IPv4 address as Broker IP and `1883` as the port.
+3. Under **DI / DO MQTT Topics**, configure the topics in the table below to match the imported flow.
+4. Set DI1 **Pub ms** to `1000` for an initial periodic test. Leave the other publish intervals at `0`. Save the settings. If topics were changed, reset the board so it reconnects and subscribes to the saved topics.
+
+## 3. Verify messages and control outputs
+
+| Topic | Direction | Content |
+| --- | --- | --- |
+| `esp32/di1` through `esp32/di8` | Waveshare → broker | Digital input states (`0` / `1`) |
+| `esp32/do1` through `esp32/do8` | Waveshare ↔ broker | Output commands and reported output states (`0` / `1`) |
+
+Open the Node-RED Debug sidebar and enable the **Custom Dashboard channel states** Debug node. Check for DI1 messages. Optionally use MQTT Explorer with `mqtt://`, the same laptop LAN IPv4 address, port `1883`, encryption off and blank credentials.
+
+With external loads disconnected, click **DO1 ON** in the imported flow to publish plain-text `1` to `esp32/do1`. Confirm DO1 changes on the actual Waveshare dashboard. Click **DO1 OFF** to publish `0` and confirm the state returns to OFF. Repeat for the remaining outputs only after DO1 works.
+
+The flow subscribes to output command topics, so seeing a command in Debug alone does not prove that the board received it or that the physical output switched. Verify the dashboard and use approved safe loads for physical tests. Enabled Logic Rules may override manual or MQTT commands.
+
+## Troubleshooting
+
+| Symptom | Check |
+| --- | --- |
+| MQTT disconnected | Aedes is deployed, TCP 1883 is free, all clients use the correct laptop LAN IPv4, and the local network permits communication. |
+| No DI messages | DI1 Pub ms is set to 1000, settings are saved, MQTT In is connected and Debug filters are not hiding messages. |
+| DO does not change | Exact topic, plain-text payload, reset after topic changes and enabled Logic Rules. |
+| Cannot open dashboard over Wi-Fi | Laptop is on the same reachable local Wi-Fi network; check the assigned board IP, guest isolation and any overlapping subnets. |
+
+At the end of the exercise, send OFF commands to each output, verify the actual output states and account for any enabled rules. Restore DI1 Pub ms to `0` if the heartbeat is no longer needed, save settings and stop Node-RED.
+
+## Network and safety notes
+
+The supplied firmware's MQTT client uses unauthenticated, unencrypted TCP for this exercise. Use a trusted isolated or private training LAN, allow inbound broker traffic only on the appropriate private network/subnet, and never expose port 1883 to the public internet. Do not disable Windows Firewall entirely. Use only authorised network access and safe test loads; this is not a safety-rated machine control system.
+
+## Legacy files
+
+`aedes-example-flow.json` and `../firmware/mqtt/` belong to the earlier standalone MQTT exercise. They are retained for reference and are not required for the current Custom Dashboard flow. The active website downloads `custom-dashboard-mqtt-flow-with-aedes.json`.
