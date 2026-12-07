@@ -281,30 +281,23 @@ html[lang="en"] #language-toggle [data-choice="en"],html[lang="ms"] #language-to
 html[data-theme="dark"][lang="en"] #language-toggle [data-choice="en"],html[data-theme="dark"][lang="ms"] #language-toggle [data-choice="ms"],html[data-theme="dark"] #theme-toggle [data-choice="dark"]{background:#345b88;color:#f6faff}
 @media(min-width:1151px){html[data-theme="dark"] .main-nav{background:transparent}}
 
-
-/* Header logo sizing and theme-aware background fix */
+/* SHRDC logo: transparent, unframed, directly beside the guide title. */
 .brand-logo{
-  width:168px;
-  height:48px;
-  padding:6px 10px;
-  box-sizing:border-box;
-  border-radius:12px;
-  border:1px solid #d7e0ea;
-  background:#ffffff;
+  display:block;
+  width:150px;
+  height:43px;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
   object-fit:contain;
   object-position:left center;
+  flex:0 0 auto;
 }
-
 @media(max-width:760px){
   .brand-logo{
-    width:126px;
-    height:38px;
-    padding:4px 8px;
-    border-radius:10px;
+    width:112px;
+    height:32px;
   }
-}
-
-html[data-theme="dark"] .brand-logo{
-  background:#162233;
-  border-color:#32455d;
 }
