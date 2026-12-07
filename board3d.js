@@ -297,6 +297,17 @@ async function createViewer(host) {
   turntable.receiveShadow = true;
   scene.add(turntable);
 
+  // Match the viewer's stage to the guide theme without changing board materials.
+  function applyStageTheme() {
+    const dark = document.documentElement.dataset.theme === 'dark';
+    floor.material.color.set(dark ? '#263243' : '#f0f3f6');
+    turntable.material.color.set(dark ? '#35465b' : '#e7ecf1');
+    grid.material.opacity = dark ? 0.12 : 0.34;
+  }
+  applyStageTheme();
+  window.addEventListener('guide:theme', applyStageTheme);
+
+
   let glbRoot;
   let internalGroup = null;
   let controls;

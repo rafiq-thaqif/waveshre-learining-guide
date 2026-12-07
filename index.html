@@ -9,7 +9,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script>try { const p = localStorage.getItem('waveshare-guide-theme'); if (p === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (_) {}</script>
   <link rel="stylesheet" href="styles.css?v=7" />
+  <link rel="stylesheet" href="preferences.css?v=1" />
   <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
   <script type="importmap">
     {
@@ -32,6 +34,10 @@
       <button class="nav-link" data-nav="meet">Meet the Board</button>
       <button class="nav-link" data-nav="guide">Connectivity</button>
     </nav>
+    <div class="guide-preferences" data-no-translate>
+      <button type="button" class="preference-toggle" id="language-toggle" aria-label="Switch language to Bahasa Melayu" aria-pressed="false"><span data-choice="en">EN</span><span data-choice="ms">BM</span></button>
+      <button type="button" class="preference-toggle" id="theme-toggle" aria-label="Switch to dark mode" aria-pressed="false"><span data-choice="light">☀ Light</span><span data-choice="dark">☾ Dark</span></button>
+    </div>
   </header>
 
   <main>
@@ -339,7 +345,8 @@ npm --version</code></pre>
   </main>
 
   <footer class="site-footer shell"><span>Waveshare ESP32-S3-POE-ETH-8DI-8DO</span><span>Educational digital twin · Built for learning</span></footer>
-  <script type="module" src="board3d.js"></script>
+  <script src="preferences.js?v=1"></script>
+  <script type="module" src="board3d.js?v=preferences-1"></script>
   <script type="module" src="app.js?rev=network-setup"></script>
 </body>
 </html>
