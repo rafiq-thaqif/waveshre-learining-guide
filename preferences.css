@@ -239,7 +239,6 @@ html[data-theme="dark"] #view-guide .guide-resource-links strong{color:#d4dcec;}
 html[data-theme="dark"] #view-guide .guide-resource-links span{color:#d8dfe9;}
 html[data-theme="dark"] body{background:#101722;color:var(--ink)}
 html[data-theme="dark"] .topbar{background:rgba(20,29,42,.96)}
-html[data-theme="dark"] .brand-logo{background:#fff;border-radius:5px;padding:2px}
 html[data-theme="dark"] .main-nav{background:var(--white)}
 html[data-theme="dark"] .menu-toggle{color:var(--ink)}
 html[data-theme="dark"] .entry-card{color:var(--ink)}
@@ -281,3 +280,31 @@ html[data-theme="dark"] .mqtt-architecture-svg text[fill="#374151"]{fill:#dbdfe6
 html[lang="en"] #language-toggle [data-choice="en"],html[lang="ms"] #language-toggle [data-choice="ms"],html[data-theme="light"] #theme-toggle [data-choice="light"],html[data-theme="dark"] #theme-toggle [data-choice="dark"]{background:#d9e6f5;color:#163f70}
 html[data-theme="dark"][lang="en"] #language-toggle [data-choice="en"],html[data-theme="dark"][lang="ms"] #language-toggle [data-choice="ms"],html[data-theme="dark"] #theme-toggle [data-choice="dark"]{background:#345b88;color:#f6faff}
 @media(min-width:1151px){html[data-theme="dark"] .main-nav{background:transparent}}
+
+
+/* Header logo sizing and theme-aware background fix */
+.brand-logo{
+  width:168px;
+  height:48px;
+  padding:6px 10px;
+  box-sizing:border-box;
+  border-radius:12px;
+  border:1px solid #d7e0ea;
+  background:#ffffff;
+  object-fit:contain;
+  object-position:left center;
+}
+
+@media(max-width:760px){
+  .brand-logo{
+    width:126px;
+    height:38px;
+    padding:4px 8px;
+    border-radius:10px;
+  }
+}
+
+html[data-theme="dark"] .brand-logo{
+  background:#162233;
+  border-color:#32455d;
+}
